@@ -13,7 +13,7 @@ Os trabalhadores informais - pintores, costureiras, encanadores e etc. - encontr
 ## Como pode impactar?
 
 ## Critérios utilizados para a escolha do projeto final
-Escolhemos essa solução porque ela oferece praticidade na produção e resolve uma dor antiga e persistente da sociedade, embora pouco discutida fora da esfera comunitária. Além disso, possui potencial de crescimento exponencial e envolve o uso de tecnologias que, tanto é de fácil acesso para os usuários, como oferece implementação simples para os desenvolvedores. Outras soluções ponderadas pela equipe estão disponíveis em: [Outras soluções](https://github.com/quokequack/Workinhoo/wiki/Outras-soluções-(e-porquê-não-as-escolhemos))
+Escolhemos essa solução porque ela oferece praticidade na produção e resolve uma dor antiga e persistente da sociedade, embora pouco discutida fora da esfera comunitária. Além disso, possui potencial de crescimento exponencial e envolve o uso de tecnologias que, tanto é de fácil acesso para os usuários, como oferece implementação simples para os desenvolvedores. Outras soluções ponderadas pela equipe estão disponíveis em: [Outras soluções](https://github.com/quokequack/Workinhoo/wiki/Outras-soluções)
 
 
 
