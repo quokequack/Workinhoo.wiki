@@ -3,7 +3,7 @@
 O Workinhoo é um projeto destinado ao componente curricular de Projeto Integrador do curso de Bacharelado em Sistemas de Informação ofertado pelo Instituto Federal de Alagoas. Somos uma equipe pequena, e após deliberarmos, decidimos destinar nossa solução para trabalhadores informais da cidade.
 
 [Equipe](https://github.com/quokequack/Workinhoo/wiki/Equipe) <br/>
-[Escopo do projeto](https://github.com/quokequack/Workinhoo/wiki/Escopo-do-projeto)
+[Escopo do projeto](https://github.com/quokequack/Workinhoo/wiki/Escopo-do-projeto) <br/>
 [Diagrama de Atividades](https://github.com/quokequack/Workinhoo/wiki/Diagrama-de-Atividades)
 
 
