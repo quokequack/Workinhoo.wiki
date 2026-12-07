@@ -1,0 +1,1 @@
+![Diagrama de atividades](https://raw.githubusercontent.com/quokequack/Workinhoo/main/docs/diagramas/atividade/diagrama-atividade-contratacao-servico.svg)
