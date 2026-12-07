@@ -4,6 +4,7 @@ O Workinhoo é um projeto destinado ao componente curricular de Projeto Integrad
 
 [Equipe](https://github.com/quokequack/Workinhoo/wiki/Equipe) <br/>
 [Escopo do projeto](https://github.com/quokequack/Workinhoo/wiki/Escopo-do-projeto)
+[Diagrama de Atividades](https://github.com/quokequack/Workinhoo/wiki/Diagrama-de-Atividades)
 
 
 
