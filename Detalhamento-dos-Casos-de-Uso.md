@@ -21,7 +21,7 @@ Cada caso de uso apresenta sumário, atores, fluxo principal, fluxos alternativo
 
 Os arquivos estão organizados no diretório `docs/casos-de-uso/` do repositório.
 
-- [Documentação dos casos de uso](https://github.com/quokequack/Workinhoo/tree/docs/77-casos-de-uso/docs/casos-de-uso)
+- [Documentação dos casos de uso](https://github.com/quokequack/Workinhoo/tree/main/docs/casos-de-uso)
 - [Pull Request #81](https://github.com/quokequack/Workinhoo/pull/81)
 
 ## Artefatos relacionados
