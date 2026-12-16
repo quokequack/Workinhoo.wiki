@@ -1,6 +1,6 @@
 # Diagramas UML
 
-Esta página reúne os diagramas UML da especificação do Workinhoo, entregue na AV2 da disciplina Análise e Projeto de Sistemas de Informação (APSI). Os diagramas modelam o processo de orçamento, que concentra os casos de uso principais do sistema: UC25 (Solicitar orçamento), UC26 (Responder orçamento), UC27 (Aceitar orçamento) e UC29 (Recusar orçamento), detalhados na página de [casos de uso](https://github.com/quokequack/Workinhoo/wiki/Detalhamento-dos-Casos-de-Uso).
+Esta página reúne os diagramas UML da especificação do Workinhoo, entregue na AV2 da disciplina Análise e Projeto de Sistemas de Informação (APSI). Os diagramas modelam o processo de orçamento, que concentra os casos de uso principais do sistema: UC25 (Solicitar orçamento), UC26 (Responder orçamento), UC27 (Aceitar orçamento) e UC29 (Recusar orçamento), detalhados na pasta de [casos de uso](https://github.com/quokequack/Workinhoo/wiki/Detalhamento-dos-Casos-de-Uso).
 
 | Diagrama | Categoria UML | O que representa |
 |---|---|---|
@@ -13,7 +13,7 @@ Os diagramas VCP, de sequência e de comunicação compõem a realização dos c
 
 ## Como os diagramas foram construídos
 
-Cada realização partiu da descrição do caso de uso (fluxo principal, fluxos alternativos, fluxos de exceção e regras de negócio) e foi conferida com o código da API (`workinhoo-api`) e do front-end (`workinhoo-front`). Assim, os nomes de classes e operações correspondem aos do código; os elementos que o caso de uso exige, mas que ainda não foram implementados, aparecem identificados como planejados, com a issue correspondente.
+Cada realização partiu da descrição do caso de uso (fluxo principal, fluxos alternativos, fluxos de exceção e regras de negócio) e foi conferida com o código da API (`workinhoo-api`) e do front-end (`workinhoo-front`), na branch `main` de 16/12/2026. Assim, os nomes de classes e operações correspondem aos do código.
 
 Os diagramas VCP, de sequência e de comunicação foram escritos em Mermaid, linguagem textual que o GitHub e o site de documentação convertem em imagem. Com isso, a fonte dos diagramas fica versionada junto com o restante da documentação e pode ser revisada em pull requests. O diagrama de atividades foi produzido como imagem (SVG, PNG e arquivo editável do diagrams.net), pois exige partições (raias), que o Mermaid não oferece.
 
@@ -23,9 +23,9 @@ As classes participantes foram categorizadas segundo o modelo fronteira, control
 
 | Estereótipo | Categoria | Responsabilidade | Exemplos no Workinhoo |
 |---|---|---|---|
-| «boundary» | Fronteira | Comunicar o sistema com os atores: telas usadas pelas pessoas e interfaces com sistemas externos | `ModalSolicitarOrcamento` (tela do Contratador), `NovaSolicitacaoOrcamentoMailable` (e-mail enviado pelo serviço de e-mail) |
-| «control» | Controle | Coordenar a realização de um caso de uso: receber as requisições, validar os dados, aplicar as regras e acionar as entidades | `SolicitacaoOrcamentoController`, `SolicitacaoOrcamentoRequest`, `CriaSolicitacao`, `OrcamentoService` |
-| «entity» | Entidade | Manter as informações persistentes do domínio | `PrestadorOrcamento`, `Acordo`, `Usuario`, `Prestador` |
+| «boundary» | Fronteira | Comunicar o sistema com os atores: telas usadas pelas pessoas e interfaces com sistemas externos | `ModalSolicitarOrcamento` e `SolicitacaoView` (telas do Contratador), `NovaSolicitacaoOrcamentoMailable` (e-mail enviado pelo serviço de e-mail) |
+| «control» | Controle | Coordenar a realização de um caso de uso: receber as requisições, validar os dados, aplicar as regras e acionar as entidades | `IntegracaoOrcamentoController`, `PrestadorOrcamentoPolicy`, `SolicitacaoObserver`, `NotificacoesService` |
+| «entity» | Entidade | Manter as informações persistentes do domínio | `PrestadorOrcamento`, `Acordo`, `Notificacao`, `Usuario`, `Prestador` |
 
 As interações respeitam as regras de comunicação entre essas categorias:
 
@@ -34,11 +34,15 @@ As interações respeitam as regras de comunicação entre essas categorias:
 3. objetos de entidade recebem mensagens apenas de controladores;
 4. controladores se comunicam com fronteiras, com entidades e com outros controladores, mas não com atores.
 
+A única exceção aparente é o evento de modelo do Eloquent: quando uma entidade `PrestadorOrcamento` é criada ou alterada, o framework aciona o observador `SolicitacaoObserver`. Nos diagramas, essa mensagem sai da entidade, mas é o framework que a dispara, e o observador é uma classe de controle.
+
 ### Correspondência com o código
 
-No Workinhoo, um único controlador HTTP, `SolicitacaoOrcamentoController`, recebe todas as requisições do processo de orçamento. A lógica de cada caso de uso fica nas classes do pacote `Actions` (uma por operação, como `CriaSolicitacao` e `AceitaOrcamento`) e no `OrcamentoService`, que coordena as operações compostas. A validação da entrada fica nas classes `FormRequest`, e o envio de e-mails, nos ouvintes de eventos (`Listeners`). Todas essas classes foram categorizadas como «control».
+No Workinhoo, um único controlador HTTP, `IntegracaoOrcamentoController`, recebe todas as requisições do processo de orçamento (rotas de `/api/orcamentos`). Ele valida a entrada com `$request->validate`, verifica a autorização na `PrestadorOrcamentoPolicy` por meio do `Gate` do Laravel e grava as entidades dentro de transações, com bloqueio da linha da solicitação. O envio de e-mails fica nos ouvintes de eventos (`Listeners`), e as notificações exibidas no sistema são criadas pelo `NotificacoesService`, acionado pelos observadores do Eloquent (`SolicitacaoObserver`, `AcordoObserver` e `AvaliacaoObserver`). Todas essas classes foram categorizadas como «control».
 
-As telas do front-end (componentes Vue) e as mensagens de e-mail (`Mailables`) são as fronteiras com os atores, e os modelos Eloquent são as entidades. As classes de apoio que não pertencem a nenhuma das três categorias, como os DTOs (`SolicitacaoOrcamentoDTO` e `RespostaOrcamentoDTO`) e os eventos (`NovaSolicitacaoOrcamentoEvent` e `RespostaSolicitacaoOrcamentoEvent`), aparecem como argumentos das mensagens, e não como classes participantes.
+As telas do front-end (componentes Vue) e as mensagens de e-mail (`Mailables`) são as fronteiras com os atores, e os modelos Eloquent são as entidades. As classes de apoio que não pertencem a nenhuma das três categorias, como os eventos (`NovaSolicitacaoOrcamentoEvent` e `RespostaSolicitacaoOrcamentoEvent`) e o recurso de resposta `SolicitacaoCompletaResource`, aparecem como argumentos ou retornos das mensagens, e não como classes participantes.
+
+A primeira versão do módulo, formada pelo `SolicitacaoOrcamentoController`, pelo `OrcamentoService` e pelas ações `CriaSolicitacao`, `RespondeSolicitacao`, `AceitaOrcamento`, `RecusaOrcamento` e `CriaAcordo`, continua no código, mas não está associada a nenhuma rota. Por isso, essas classes não aparecem nos diagramas.
 
 ## Convenções de notação
 
@@ -49,52 +53,64 @@ As telas do front-end (componentes Vue) e as mensagens de e-mail (`Mailables`) s
 | Mensagem assíncrona | Seta contínua com ponta aberta; usada para as saídas exibidas ao ator e para o envio de e-mails pela fila |
 | Retorno | Seta tracejada; informa o valor devolvido ou a resposta HTTP |
 | Nome das mensagens | Entre objetos do sistema, é o nome da operação no código. Entre ator e fronteira, descreve a ação na tela, como `informarDados` e `enviar` |
-| Fragmentos combinados | `alt` para alternativas com condição de guarda, `break` para a desistência do ator (fluxo alternativo) e `critical` para a transação do banco de dados |
+| Fragmentos combinados | `alt` para alternativas com condição de guarda, `break` para a desistência do ator (fluxo alternativo), `opt` para trechos opcionais e `critical` para a transação do banco de dados |
 | Uso de interação (`ref`) | Nota que atravessa as linhas de vida com a palavra `ref`, usada para trechos detalhados em outra interação |
-| Elementos planejados | Notas que indicam o que ainda não foi implementado e, quando houver, a issue correspondente |
+
+## Situação da implementação
+
+A tabela resume o que existe no código para cada caso de uso principal (branch `main` da API e do front-end, conferidas em 16/12/2026).
+
+| Caso de uso | API (`workinhoo-api`) | Telas (`workinhoo-front`) | Situação |
+|---|---|---|---|
+| UC25 | `POST /api/orcamentos/nova-solicitacao` (`IntegracaoOrcamentoController@criar`), com verificação da RN12 e da RN21 | `ModalSolicitarOrcamento`, aberto no perfil do Prestador (`PrestadorView`) | Implementado |
+| UC26 | `GET /api/orcamentos?papel=prestador` e `POST /api/orcamentos/nova-resposta` (`@responder`), com verificação da RN05 e da RN13 | `SecaoSolicitacoesRecebidas` e `ModalResponderSolicitacao`, também disponível na `SolicitacaoView` | Implementado |
+| UC27 | `POST /api/orcamentos/aceitar/{idSolicitacao}` e `GET /api/orcamentos/redirect/{idSolicitacao}`, com verificação da RN14, RN15 e RN19 | `SolicitacaoView` (aceite com confirmação e botão do WhatsApp) | Implementado. A mensagem enviada ao WhatsApp traz a descrição do serviço, mas não o valor do orçamento (RF26) |
+| UC29 | `PUT /api/orcamentos/recusar/{idSolicitacao}`, com verificação da RN14 e da RN15 | `SolicitacaoView` (recusa com confirmação) | Implementado |
+
+Além dos quatro casos de uso principais, o processo de orçamento conta com o cancelamento da solicitação pelo Contratador (`PUT /api/orcamentos/cancelar/{id}`), a finalização do serviço pelo Prestador (`POST /api/orcamentos/finalizar/{id}`), que gera o recibo, e a avaliação mútua (`POST /api/avaliacoes`).
 
 ---
 
-## Diagramas de classes VCP
+## Diagramas de Classes VCP
 
 A Visão de Classes Participantes (VCP) de um caso de uso é o diagrama de classes que reúne as classes de fronteira, de controle e de entidade envolvidas na realização desse caso de uso, com as associações que permitem a troca de mensagens entre os seus objetos (BEZERRA, 2015). Esta página apresenta a VCP dos quatro casos de uso principais do Workinhoo.
 
-As operações exibidas são as que aparecem nos [diagramas de sequência](#diagramas-de-sequência) e nos [diagramas de comunicação](#diagramas-de-comunicação), com os nomes usados no código. As associações entre entidades trazem a multiplicidade definida pelas chaves estrangeiras do banco de dados. As categorias BCE e as regras de comunicação entre elas estão descritas no início desta página.
+As operações exibidas são as que aparecem nos [diagramas de sequência](#diagramas-de-sequência) e nos [diagramas de comunicação](#diagramas-de-comunicação), com os nomes usados no código. As associações entre entidades trazem a multiplicidade definida pelas chaves estrangeiras do banco de dados. As categorias BCE e as regras de comunicação entre elas estão descritas na seção [Categorias de classes (BCE)](#categorias-de-classes-bce).
+
+Nos quatro casos de uso, as requisições chegam ao mesmo controlador, `IntegracaoOrcamentoController`, que valida os dados, consulta a política de acesso `PrestadorOrcamentoPolicy` e grava as entidades. As notificações exibidas no sistema são criadas pelo `SolicitacaoObserver`, que o Eloquent aciona sempre que uma solicitação é criada ou alterada, por meio do `NotificacoesService`.
 
 ### VCP da UC25: Solicitar orçamento
 
-O Contratador preenche a solicitação na tela `ModalSolicitarOrcamento`. O controlador valida a requisição com `SolicitacaoOrcamentoRequest`, registra a solicitação por meio de `CriaSolicitacao` e dispara o evento de nova solicitação, tratado por `NovaSolicitacaoOrcamentoListener`, que coloca na fila o e-mail `NovaSolicitacaoOrcamentoMailable` destinado ao Prestador.
+O Contratador preenche a solicitação no `ModalSolicitarOrcamento`, aberto a partir do perfil do Prestador. O controlador valida a requisição, confere se a especialidade é oferecida pelo Prestador (RN12) e se ele pode ser contratado (RN21), registra a solicitação e dispara o evento de nova solicitação. O evento é tratado pelo `NovaSolicitacaoOrcamentoListener`, que coloca na fila o e-mail destinado ao Prestador, e o observador da solicitação cria a notificação no sistema.
 
 ```mermaid
 classDiagram
     direction TB
     class ModalSolicitarOrcamento {
         <<boundary>>
+        especialidadeSelecionada: string
         servicoSelecionado: string
         bairroSelecionado: string
-        cidadeSelecionada: string
         descricao: string
         horarios: string[]
+        arquivos: File[]
         +enviar() void
     }
-    class SolicitacaoOrcamentoController {
+    class IntegracaoOrcamentoController {
         <<control>>
-        +novaSolicitacao(request) JsonResponse
-        -enviaEmailPrestador(solicitacao) void
-    }
-    class SolicitacaoOrcamentoRequest {
-        <<control>>
-        +authorize() bool
-        +rules() array
-        +messages() array
-    }
-    class CriaSolicitacao {
-        <<control>>
-        +executa(dto) PrestadorOrcamento
+        +criar(request) SolicitacaoCompletaResource
     }
     class NovaSolicitacaoOrcamentoListener {
         <<control>>
         +handle(evento) void
+    }
+    class SolicitacaoObserver {
+        <<control>>
+        +created(solicitacao) void
+    }
+    class NotificacoesService {
+        <<control>>
+        +novaSolicitacao(solicitacao) void
     }
     class NovaSolicitacaoOrcamentoMailable {
         <<boundary>>
@@ -106,51 +122,65 @@ classDiagram
     class PrestadorOrcamento {
         <<entity>>
         descricao: string
+        servico: string
+        cidade: string
+        bairro: string
+        horarios: array
+        anexos: array
         valor: decimal
-        observacao_prestador: string
         aceito: bool
-        +solicitante() Usuario
-        +usuarioPrestador() Usuario
-        +porId(id)$ PrestadorOrcamento
+    }
+    class Prestador {
+        <<entity>>
+        descricao: string
+        atende_cidade_toda: bool
+        +especialidades() Especialidade[]
     }
     class Usuario {
         <<entity>>
         nome: string
         email: string
         contato: string
-    }
-    class Prestador {
-        <<entity>>
-        descricao: string
-        atende_cidade_toda: bool
+        excluido_em: datetime
     }
     class Especialidade {
         <<entity>>
         nome: string
     }
-    ModalSolicitarOrcamento -- SolicitacaoOrcamentoController
-    SolicitacaoOrcamentoController -- SolicitacaoOrcamentoRequest
-    SolicitacaoOrcamentoController -- CriaSolicitacao
-    SolicitacaoOrcamentoController -- NovaSolicitacaoOrcamentoListener
+    class Notificacao {
+        <<entity>>
+        tipo: string
+        titulo: string
+        texto: string
+        lida_em: datetime
+    }
+    ModalSolicitarOrcamento -- IntegracaoOrcamentoController
+    IntegracaoOrcamentoController -- Prestador
+    IntegracaoOrcamentoController -- PrestadorOrcamento
+    IntegracaoOrcamentoController -- NovaSolicitacaoOrcamentoListener
     NovaSolicitacaoOrcamentoListener -- NovaSolicitacaoOrcamentoMailable
-    CriaSolicitacao -- PrestadorOrcamento
-    SolicitacaoOrcamentoController -- PrestadorOrcamento
+    PrestadorOrcamento -- SolicitacaoObserver
+    SolicitacaoObserver -- NotificacoesService
+    NotificacoesService -- Notificacao
     PrestadorOrcamento "*" -- "1" Usuario : solicitante
     PrestadorOrcamento "*" -- "1" Prestador : destinatário
     PrestadorOrcamento "*" -- "1" Especialidade : serviço
     Prestador "0..1" -- "1" Usuario : perfil de
     Prestador "*" -- "*" Especialidade : oferece
+    Notificacao "*" -- "1" Usuario : destinatário
+    Notificacao "*" -- "0..1" PrestadorOrcamento : referente a
 ```
 
 Leitura do diagrama:
 
 - a solicitação (`PrestadorOrcamento`) pertence a um único solicitante (`Usuario`), é destinada a um único `Prestador` e se refere a uma única `Especialidade`, que o prestador deve oferecer (RN12);
-- um `Usuario` pode ter no máximo um perfil de `Prestador`, e cada prestador oferece várias especialidades;
+- o controlador consulta o `Prestador` para conferir as especialidades oferecidas e se a conta do seu usuário não foi excluída;
+- a associação entre `PrestadorOrcamento` e `SolicitacaoObserver` representa o evento de modelo do Eloquent: ao gravar a solicitação, o framework aciona o observador, que pede ao `NotificacoesService` a criação da `Notificacao` para o Prestador;
 - `NovaSolicitacaoOrcamentoMailable` é uma fronteira porque representa a comunicação com um ator externo, o serviço de e-mail.
 
 ### VCP da UC26: Responder orçamento
 
-O Prestador encontra a solicitação na lista de solicitações recebidas (`SecaoSolicitacoesRecebidas`, na `InicioPrestadorView`) e informa o valor e as observações em `ModalResponderSolicitacao`. O controlador valida a resposta com `RespostaOrcamentoRequest`, que exige um valor numérico maior que zero (RN05), e a registra por meio de `RespondeSolicitacao`. O e-mail para o Contratador é montado em `RespostaSolicitacaoOrcamentoMailable`.
+O Prestador encontra a solicitação na seção de solicitações recebidas da sua tela inicial (`SecaoSolicitacoesRecebidas`) ou na tela de detalhes da solicitação, e informa o valor e as observações no `ModalResponderSolicitacao`. O controlador valida a resposta (RN05), confere na política de acesso se quem responde é o Prestador destinatário (RN13) e se a solicitação ainda está aberta, e grava o valor. O e-mail para o Contratador é montado em `RespostaSolicitacaoOrcamentoMailable`.
 
 ```mermaid
 classDiagram
@@ -162,28 +192,32 @@ classDiagram
     }
     class ModalResponderSolicitacao {
         <<boundary>>
-        valorEmCentavos: number
+        valor: number
         observacoes: string
         +enviar() void
     }
-    class SolicitacaoOrcamentoController {
+    class IntegracaoOrcamentoController {
         <<control>>
-        +novaResposta(request) JsonResponse
-        -enviaEmailSolicitante(solicitacao) void
+        +index(request) SolicitacaoCompletaResource[]
+        +responder(request) SolicitacaoCompletaResource
+        -alterar(id, acao) PrestadorOrcamento
+        -exigeAberta(solicitacao) void
     }
-    class RespostaOrcamentoRequest {
+    class PrestadorOrcamentoPolicy {
         <<control>>
-        +authorize() bool
-        +rules() array
-        +messages() array
-    }
-    class RespondeSolicitacao {
-        <<control>>
-        +executa(dto) PrestadorOrcamento
+        +responder(usuario, solicitacao) bool
     }
     class RespostaSolicitacaoOrcamentoListener {
         <<control>>
         +handle(evento) void
+    }
+    class SolicitacaoObserver {
+        <<control>>
+        +updated(solicitacao) void
+    }
+    class NotificacoesService {
+        <<control>>
+        +solicitacaoAlterada(solicitacao) void
     }
     class RespostaSolicitacaoOrcamentoMailable {
         <<boundary>>
@@ -198,10 +232,11 @@ classDiagram
         descricao: string
         valor: decimal
         observacao_prestador: string
+        respondido_em: datetime
         aceito: bool
+        cancelado_em: datetime
         +solicitante() Usuario
         +usuarioPrestador() Usuario
-        +porId(id)$ PrestadorOrcamento
     }
     class Usuario {
         <<entity>>
@@ -211,57 +246,71 @@ classDiagram
     class Prestador {
         <<entity>>
         descricao: string
-        +solicitacoesOrcamento() PrestadorOrcamento[]
     }
-    SecaoSolicitacoesRecebidas -- SolicitacaoOrcamentoController
-    ModalResponderSolicitacao -- SolicitacaoOrcamentoController
-    SolicitacaoOrcamentoController -- RespostaOrcamentoRequest
-    SolicitacaoOrcamentoController -- RespondeSolicitacao
-    SolicitacaoOrcamentoController -- RespostaSolicitacaoOrcamentoListener
+    class Notificacao {
+        <<entity>>
+        tipo: string
+        titulo: string
+        texto: string
+    }
+    SecaoSolicitacoesRecebidas -- IntegracaoOrcamentoController
+    SecaoSolicitacoesRecebidas -- ModalResponderSolicitacao
+    ModalResponderSolicitacao -- IntegracaoOrcamentoController
+    IntegracaoOrcamentoController -- PrestadorOrcamentoPolicy
+    IntegracaoOrcamentoController -- PrestadorOrcamento
+    IntegracaoOrcamentoController -- RespostaSolicitacaoOrcamentoListener
     RespostaSolicitacaoOrcamentoListener -- RespostaSolicitacaoOrcamentoMailable
-    RespondeSolicitacao -- PrestadorOrcamento
-    SolicitacaoOrcamentoController -- PrestadorOrcamento
-    SolicitacaoOrcamentoController -- Prestador
+    PrestadorOrcamentoPolicy -- PrestadorOrcamento
+    PrestadorOrcamento -- SolicitacaoObserver
+    SolicitacaoObserver -- NotificacoesService
+    NotificacoesService -- Notificacao
     PrestadorOrcamento "*" -- "1" Usuario : solicitante
     PrestadorOrcamento "*" -- "1" Prestador : destinatário
     Prestador "0..1" -- "1" Usuario : perfil de
+    Notificacao "*" -- "1" Usuario : destinatário
 ```
 
 Leitura do diagrama:
 
-- a listagem das solicitações recebidas usa a associação entre `Prestador` e `PrestadorOrcamento` (operação `solicitacoesOrcamento()`, já existente no modelo); a tela de listagem está em desenvolvimento ([#64](https://github.com/quokequack/Workinhoo/issues/64)), e a rota que fornecerá a lista ao front-end ainda não existe;
-- o controlador se associa a `PrestadorOrcamento` para obter o solicitante e o usuário do prestador, usados no e-mail de resposta, e a `Prestador` para listar as solicitações recebidas.
+- a lista de solicitações recebidas vem da operação `index`, chamada com o filtro `papel=prestador`, e o modal de resposta é aberto a partir dela; o mesmo modal também é usado na tela de detalhes da solicitação;
+- a `PrestadorOrcamentoPolicy` decide, pela operação `responder`, se o usuário autenticado é o Prestador destinatário (RN13); o controlador a aciona por meio do `Gate` do Laravel;
+- as operações privadas `alterar` e `exigeAberta` executam a gravação em transação, com bloqueio da linha, e recusam solicitações canceladas ou já decididas.
 
 ### VCP da UC27: Aceitar orçamento
 
-O Contratador aceita o orçamento na tela de detalhes da solicitação (`DetalhesSolicitacaoView`, planejada na issue [#71](https://github.com/quokequack/Workinhoo/issues/71)). O controlador delega a operação ao `OrcamentoService`, que, na mesma transação, marca o orçamento como aceito (`AceitaOrcamento`) e cria o acordo (`CriaAcordo`). Em seguida, o serviço monta o endereço do WhatsApp do Prestador, o que corresponde à UC28, incluída por este caso de uso.
+O Contratador aceita o orçamento na tela de detalhes da solicitação (`SolicitacaoView`), depois de confirmar a ação. O controlador confere na política de acesso se quem decide é o Contratador que fez a solicitação (RN14) e se o orçamento foi respondido e ainda não tem decisão (RN15). Na mesma transação, marca o orçamento como aceito e cria o acordo (RN06 e RN16). Com o contato liberado (RN19), o Contratador pode abrir a conversa com o Prestador no WhatsApp, o que corresponde à UC28, incluída por este caso de uso.
 
 ```mermaid
 classDiagram
     direction TB
-    class DetalhesSolicitacaoView {
+    class SolicitacaoView {
         <<boundary>>
         solicitacao: Solicitacao
-        +aceitar() void
+        acaoPendente: Acao
+        +carregar() void
+        +executar() void
+        +abrirWhatsapp() void
     }
-    class SolicitacaoOrcamentoController {
+    class IntegracaoOrcamentoController {
         <<control>>
-        +aceitaOrcamento(idSolicitacao) JsonResponse
-        +redirecionaWhatsapp(idSolicitacao) RedirectResponse
+        +show(solicitacao) SolicitacaoCompletaResource
+        +aceitar(idSolicitacao) SolicitacaoCompletaResource
+        +whatsapp(request, idSolicitacao) JsonResponse
+        -alterar(id, acao) PrestadorOrcamento
+        -exigeAberta(solicitacao) void
     }
-    class OrcamentoService {
+    class PrestadorOrcamentoPolicy {
         <<control>>
-        +aceitaOrcamento(idSolicitacao) Acordo
-        +redirecionaWhatsapp(idSolicitacao) string
-        -formatoInternacionalCelular(celular) string
+        +decidir(usuario, solicitacao) bool
+        +view(usuario, solicitacao) bool
     }
-    class AceitaOrcamento {
+    class SolicitacaoObserver {
         <<control>>
-        +executa(solicitacao) PrestadorOrcamento
+        +updated(solicitacao) void
     }
-    class CriaAcordo {
+    class NotificacoesService {
         <<control>>
-        +executa(solicitacao) Acordo
+        +solicitacaoAlterada(solicitacao) void
     }
     class PrestadorOrcamento {
         <<entity>>
@@ -269,8 +318,10 @@ classDiagram
         valor: decimal
         observacao_prestador: string
         aceito: bool
+        decidido_em: datetime
+        cancelado_em: datetime
+        +acordo() Acordo
         +usuarioPrestador() Usuario
-        +porId(id)$ PrestadorOrcamento
     }
     class Acordo {
         <<entity>>
@@ -286,47 +337,66 @@ classDiagram
         <<entity>>
         descricao: string
     }
-    DetalhesSolicitacaoView -- SolicitacaoOrcamentoController
-    SolicitacaoOrcamentoController -- OrcamentoService
-    OrcamentoService -- AceitaOrcamento
-    OrcamentoService -- CriaAcordo
-    OrcamentoService -- PrestadorOrcamento
-    AceitaOrcamento -- PrestadorOrcamento
-    CriaAcordo -- Acordo
+    class Notificacao {
+        <<entity>>
+        tipo: string
+        titulo: string
+        texto: string
+    }
+    SolicitacaoView -- IntegracaoOrcamentoController
+    IntegracaoOrcamentoController -- PrestadorOrcamentoPolicy
+    IntegracaoOrcamentoController -- PrestadorOrcamento
+    IntegracaoOrcamentoController -- Acordo
+    PrestadorOrcamentoPolicy -- PrestadorOrcamento
+    PrestadorOrcamento -- SolicitacaoObserver
+    SolicitacaoObserver -- NotificacoesService
+    NotificacoesService -- Notificacao
     PrestadorOrcamento "1" -- "0..1" Acordo : origina
     PrestadorOrcamento "*" -- "1" Usuario : solicitante
     PrestadorOrcamento "*" -- "1" Prestador : destinatário
     Prestador "0..1" -- "1" Usuario : perfil de
+    Notificacao "*" -- "1" Usuario : destinatário
 ```
 
 Leitura do diagrama:
 
-- cada orçamento aceito origina no máximo um `Acordo`, criado como não finalizado (RN16);
-- o número de WhatsApp vem do campo `contato` do `Usuario` vinculado ao `Prestador`, e a operação privada `formatoInternacionalCelular` o converte para o formato internacional (+55).
+- cada orçamento aceito origina no máximo um `Acordo`, criado como não finalizado (RN16); o controlador usa `firstOrCreate`, de modo que um segundo aceite não cria outro acordo;
+- a operação `whatsapp` só devolve o endereço da conversa depois do aceite (RN19); o número vem do campo `contato` do `Usuario` vinculado ao `Prestador`, convertido para o formato internacional com o código 55;
+- a operação `view` da política de acesso permite consultar a solicitação apenas às duas partes envolvidas.
 
 ### VCP da UC29: Recusar orçamento
 
-A recusa usa a mesma tela de detalhes da solicitação. O `OrcamentoService` localiza o orçamento e delega a gravação da recusa a `RecusaOrcamento`, sem criar acordo (RN17). Por isso, a entidade `Acordo` não participa deste caso de uso.
+A recusa usa a mesma tela de detalhes da solicitação e o mesmo caminho do aceite até a política de acesso. O controlador apenas registra a decisão no orçamento, sem criar acordo (RN17). Por isso, a entidade `Acordo` não participa deste caso de uso.
 
 ```mermaid
 classDiagram
     direction TB
-    class DetalhesSolicitacaoView {
+    class SolicitacaoView {
         <<boundary>>
         solicitacao: Solicitacao
-        +recusar() void
+        acaoPendente: Acao
+        +carregar() void
+        +executar() void
     }
-    class SolicitacaoOrcamentoController {
+    class IntegracaoOrcamentoController {
         <<control>>
-        +recusaOrcamento(idSolicitacao) JsonResponse
+        +show(solicitacao) SolicitacaoCompletaResource
+        +recusar(idSolicitacao) SolicitacaoCompletaResource
+        -alterar(id, acao) PrestadorOrcamento
+        -exigeAberta(solicitacao) void
     }
-    class OrcamentoService {
+    class PrestadorOrcamentoPolicy {
         <<control>>
-        +recusaOrcamento(idSolicitacao) PrestadorOrcamento
+        +decidir(usuario, solicitacao) bool
+        +view(usuario, solicitacao) bool
     }
-    class RecusaOrcamento {
+    class SolicitacaoObserver {
         <<control>>
-        +executa(solicitacao) PrestadorOrcamento
+        +updated(solicitacao) void
+    }
+    class NotificacoesService {
+        <<control>>
+        +solicitacaoAlterada(solicitacao) void
     }
     class PrestadorOrcamento {
         <<entity>>
@@ -334,7 +404,7 @@ classDiagram
         valor: decimal
         observacao_prestador: string
         aceito: bool
-        +porId(id)$ PrestadorOrcamento
+        decidido_em: datetime
     }
     class Usuario {
         <<entity>>
@@ -344,81 +414,96 @@ classDiagram
         <<entity>>
         descricao: string
     }
-    DetalhesSolicitacaoView -- SolicitacaoOrcamentoController
-    SolicitacaoOrcamentoController -- OrcamentoService
-    OrcamentoService -- RecusaOrcamento
-    OrcamentoService -- PrestadorOrcamento
-    RecusaOrcamento -- PrestadorOrcamento
+    class Notificacao {
+        <<entity>>
+        tipo: string
+        titulo: string
+        texto: string
+    }
+    SolicitacaoView -- IntegracaoOrcamentoController
+    IntegracaoOrcamentoController -- PrestadorOrcamentoPolicy
+    IntegracaoOrcamentoController -- PrestadorOrcamento
+    PrestadorOrcamentoPolicy -- PrestadorOrcamento
+    PrestadorOrcamento -- SolicitacaoObserver
+    SolicitacaoObserver -- NotificacoesService
+    NotificacoesService -- Notificacao
     PrestadorOrcamento "*" -- "1" Usuario : solicitante
     PrestadorOrcamento "*" -- "1" Prestador : destinatário
+    Notificacao "*" -- "1" Usuario : destinatário
 ```
 
 ### Observações sobre o código
 
-- O código centraliza as requisições do processo de orçamento em um único controlador HTTP, `SolicitacaoOrcamentoController`. Por esse motivo, a mesma classe aparece nas quatro VCPs, cada uma exibindo apenas as operações usadas no caso de uso correspondente.
-- A coluna `especialidade_prestador_id` da tabela `prestadores_orcamentos` referencia a tabela `especialidades`, como representado na VCP da UC25. O relacionamento `especialidadePrestador()` do modelo `PrestadorOrcamento`, porém, aponta para a tabela associativa `prestador_especialidades`. Convém alinhar o modelo à chave estrangeira antes de implementar a verificação da RN12.
+- O código centraliza as requisições do processo de orçamento em um único controlador, `IntegracaoOrcamentoController`. Por esse motivo, a mesma classe aparece nas quatro VCPs, cada uma exibindo apenas as operações usadas no caso de uso correspondente.
+- A validação da entrada é feita no próprio controlador, com `$request->validate`, e não em classes `FormRequest`. As regras de autorização ficam na `PrestadorOrcamentoPolicy`, e as regras que dependem do estado da solicitação (RN15 e solicitação ainda aberta) ficam na operação privada `exigeAberta`.
+- No front-end, as telas chamam a API por meio das funções de `services/solicitacoes.ts` (`solicitarOrcamento`, `responderSolicitacao`, `aceitarOrcamento`, `recusarOrcamento` e `obterLinkWhatsapp`). Como essas funções apenas repassam os dados, elas não aparecem como classes participantes.
+- A API ainda mantém o `SolicitacaoOrcamentoController`, o `OrcamentoService` e as ações `CriaSolicitacao`, `RespondeSolicitacao`, `AceitaOrcamento`, `RecusaOrcamento` e `CriaAcordo`, da primeira versão do módulo. Essas classes não estão associadas a nenhuma rota e, por isso, não participam dos casos de uso.
 
 ---
 
-## Diagramas de interação
-
-Os diagramas de sequência e de comunicação de um mesmo caso de uso são equivalentes: apresentam as mesmas mensagens, ordenadas no tempo ou organizadas pelos vínculos entre os objetos.
-
-## Diagramas de sequência
+## Diagramas de Sequência
 
 O diagrama de sequência mostra a troca de mensagens entre os objetos que realizam um caso de uso, na ordem em que ocorrem: o tempo corre de cima para baixo, e cada objeto tem a sua linha de vida (BEZERRA, 2015). Os diagramas desta página realizam o fluxo principal, os fluxos alternativos e os fluxos de exceção dos casos de uso principais do Workinhoo, com as classes apresentadas nas [VCPs](#diagramas-de-classes-vcp).
 
-Convenções adotadas (detalhadas no início desta página):
+Convenções adotadas (detalhadas na seção [Convenções de notação](#convenções-de-notação)):
 
 - as barras de ativação indicam o período em que cada objeto executa uma operação;
 - o fragmento `break` representa a desistência do ator (fluxo alternativo): quando a condição é verdadeira, o restante da interação não é executado;
 - o fragmento `alt` separa o fluxo principal do fluxo de exceção, com as condições de guarda entre colchetes;
+- o fragmento `critical` representa a transação do banco de dados (`DB::transaction`), na qual a solicitação é lida com bloqueio de linha (`lockForUpdate`);
 - as notas com a palavra `ref` indicam trechos detalhados em outra interação, e as notas com rotas informam a requisição HTTP correspondente à mensagem;
+- a mensagem assíncrona da entidade `PrestadorOrcamento` para o `SolicitacaoObserver` representa o evento de modelo do Eloquent, disparado pelo framework quando a solicitação é criada ou alterada;
 - os e-mails são enviados de forma assíncrona: o ouvinte coloca a mensagem na fila, e o worker da fila faz o envio depois que a resposta HTTP já foi devolvida.
 
 ### Sequência da UC25: Solicitar orçamento
 
-A interação começa quando o Contratador abre o formulário de solicitação no perfil do Prestador. Ao confirmar o envio, a tela chama a operação `novaSolicitacao` do controlador. O Laravel valida a requisição com `SolicitacaoOrcamentoRequest` antes de executar o método; se os dados forem válidos, `CriaSolicitacao` registra a solicitação, e o evento de nova solicitação leva o ouvinte a colocar na fila o e-mail para o Prestador.
+A interação começa quando o Contratador abre o formulário de solicitação no perfil do Prestador. Ao confirmar o envio, a tela chama a operação `criar` do controlador, que valida os dados, localiza o Prestador e confere se ele oferece a especialidade escolhida (RN12), se a sua conta está ativa e se não é o próprio Contratador (RN21). Com tudo válido, a solicitação é gravada; o observador cria a notificação para o Prestador, e o evento de nova solicitação leva o ouvinte a colocar o e-mail na fila.
 
 ```mermaid
 sequenceDiagram
     actor C as Contratador
     participant UI as «boundary»<br/>:ModalSolicitarOrcamento
-    participant CTRL as «control»<br/>:SolicitacaoOrcamentoController
-    participant REQ as «control»<br/>:SolicitacaoOrcamentoRequest
-    participant ACT as «control»<br/>:CriaSolicitacao
+    participant CTRL as «control»<br/>:IntegracaoOrcamentoController
+    participant PRE as «entity»<br/>:Prestador
     participant ORC as «entity»<br/>:PrestadorOrcamento
+    participant OBS as «control»<br/>:SolicitacaoObserver
+    participant NS as «control»<br/>:NotificacoesService
+    participant NOT as «entity»<br/>:Notificacao
     participant LIS as «control»<br/>:NovaSolicitacaoOrcamentoListener
     participant MAIL as «boundary»<br/>:NovaSolicitacaoOrcamentoMailable
     actor EM as Serviço de e-mail
 
     C->>+UI: solicitarOrcamento(prestador)
-    UI-)C: exibirFormulario(servicos, bairros, horarios)
-    C->>UI: informarDados(servico, local, descricao, horarios)
+    UI-)C: exibirFormulario(especialidades, bairros, horarios)
+    C->>UI: informarDados(especialidade, servico, bairro, descricao, horarios, anexos)
     break Contratador desiste antes de confirmar
         C->>UI: fechar()
     end
     C->>UI: enviar()
-    UI->>+CTRL: novaSolicitacao(prestador_id, especialidade_prestador_id, descricao)
+    UI->>+CTRL: criar(prestador_id, especialidade, servico, cidade, bairro, descricao, horarios, anexos)
     Note over UI,CTRL: POST /api/orcamentos/nova-solicitacao
-    CTRL->>+REQ: validateResolved()
-    REQ-->>-CTRL: resultado da validação
-    Note over CTRL,REQ: verificação da RN12 planejada
-    alt dados válidos
-        CTRL->>+ACT: executa(dto)
-        ACT->>ORC: «create» create(dados)
-        ACT-->>-CTRL: solicitacao
-        CTRL->>ORC: usuarioPrestador()
-        ORC-->>CTRL: prestador
+    CTRL->>CTRL: validate(regras)
+    CTRL->>PRE: findOrFail(prestador_id)
+    PRE-->>CTRL: prestador
+    CTRL->>PRE: especialidades()
+    PRE-->>CTRL: especialidade
+    alt dados válidos, especialidade oferecida (RN12) e prestador disponível (RN21)
+        critical transação DB::transaction
+            CTRL->>ORC: «create» create(dados)
+            ORC-)OBS: created(solicitacao)
+            OBS->>+NS: novaSolicitacao(solicitacao)
+            NS->>NOT: «create» create(usuario_id, "nova-solicitacao", titulo, texto)
+            deactivate NS
+        end
         CTRL->>+LIS: handle(evento)
         LIS->>MAIL: «create» (email, nome)
         LIS->>MAIL: queue()
         deactivate LIS
-        CTRL-->>UI: 200 Solicitação enviada com sucesso!
+        CTRL-->>UI: 200 SolicitacaoCompletaResource
         UI-)C: exibirConfirmacao()
         MAIL-)EM: send()
         Note over MAIL,EM: envio feito depois pelo worker da fila
-    else dados inválidos ou incompletos
+    else dados inválidos, especialidade não oferecida ou prestador indisponível
         CTRL-->>UI: 422 mensagens de validação
         UI-)C: indicarCorrecoes(erros)
     end
@@ -428,166 +513,198 @@ sequenceDiagram
 
 ### Sequência da UC26: Responder orçamento
 
-Os passos 1 a 4 (acessar a lista de solicitações recebidas e selecionar uma delas) aparecem como uso de interação (`ref`), pois a tela de listagem está em desenvolvimento ([#64](https://github.com/quokequack/Workinhoo/issues/64)) e a API ainda não tem a rota que fornecerá essa lista. A partir da seleção, o Prestador informa o valor e as observações, e o sistema valida a resposta (RN05), registra o orçamento e notifica o Contratador por e-mail.
+O Prestador vê as solicitações recebidas na sua tela inicial, carregadas pela operação `index` com o filtro `papel=prestador`, e abre o modal de resposta. Ao enviar, o controlador valida o valor (RN05) e, dentro da transação, confere na política de acesso se o usuário é o Prestador destinatário (RN13) e se a solicitação ainda está aberta. A resposta é gravada, o observador notifica o Contratador no sistema e o ouvinte coloca o e-mail de resposta na fila.
 
 ```mermaid
 sequenceDiagram
     actor P as Prestador
+    participant SEC as «boundary»<br/>:SecaoSolicitacoesRecebidas
     participant MOD as «boundary»<br/>:ModalResponderSolicitacao
-    participant CTRL as «control»<br/>:SolicitacaoOrcamentoController
-    participant REQ as «control»<br/>:RespostaOrcamentoRequest
-    participant ACT as «control»<br/>:RespondeSolicitacao
+    participant CTRL as «control»<br/>:IntegracaoOrcamentoController
+    participant POL as «control»<br/>:PrestadorOrcamentoPolicy
     participant ORC as «entity»<br/>:PrestadorOrcamento
+    participant OBS as «control»<br/>:SolicitacaoObserver
+    participant NS as «control»<br/>:NotificacoesService
     participant LIS as «control»<br/>:RespostaSolicitacaoOrcamentoListener
     participant MAIL as «boundary»<br/>:RespostaSolicitacaoOrcamentoMailable
     actor EM as Serviço de e-mail
 
-    Note over P,ORC: ref Consultar solicitações recebidas (passos 1 a 4, planejado, issue 64)
+    P->>+SEC: acessarSolicitacoesRecebidas()
+    SEC->>CTRL: index(papel = prestador)
+    Note over SEC,CTRL: GET /api/orcamentos?papel=prestador
+    CTRL->>ORC: query()->whereHas(prestador)->get()
+    ORC-->>CTRL: solicitacoes
+    CTRL-->>SEC: 200 lista de solicitações
+    SEC-)P: exibirSolicitacoes(solicitacoes)
+    P->>SEC: abrirResposta(solicitacao)
+    SEC->>+MOD: abrir(solicitacao)
     P->>MOD: informarResposta(valor, observacoes)
     break Prestador desiste antes de confirmar
         P->>MOD: fechar()
     end
-    P->>+MOD: enviar()
-    MOD->>+CTRL: novaResposta(solicitacao_id, valor, observacao_prestador)
+    P->>MOD: enviar()
+    MOD->>+CTRL: responder(solicitacao_id, valor, observacao)
     Note over MOD,CTRL: POST /api/orcamentos/nova-resposta
-    CTRL->>+REQ: validateResolved()
-    REQ-->>-CTRL: resultado da validação
+    CTRL->>CTRL: validate(regras)
     alt valor válido (RN05)
-        CTRL->>+ACT: executa(dto)
-        ACT->>ORC: porId(solicitacao_id)
-        ORC-->>ACT: solicitacao
-        Note over ACT,ORC: verificação da RN13 planejada
-        ACT->>ORC: update(valor, observacao_prestador)
-        ACT-->>-CTRL: solicitacao
-        CTRL->>ORC: solicitante()
-        ORC-->>CTRL: contratador
-        CTRL->>ORC: usuarioPrestador()
-        ORC-->>CTRL: prestador
-        CTRL->>+LIS: handle(evento)
-        LIS->>MAIL: «create» (email, nome, prestador)
-        LIS->>MAIL: queue()
-        deactivate LIS
-        CTRL-->>MOD: 200 Resposta enviada com sucesso!
-        MOD-)P: exibirConfirmacao()
-        MAIL-)EM: send()
-        Note over MAIL,EM: envio feito depois pelo worker da fila
-    else valor inválido (RN05)
+        critical transação DB::transaction
+            CTRL->>ORC: lockForUpdate()->findOrFail(solicitacao_id)
+            ORC-->>CTRL: solicitacao
+            CTRL->>+POL: responder(usuario, solicitacao)
+            POL-->>-CTRL: autorizado
+            CTRL->>CTRL: exigeAberta(solicitacao)
+            alt Prestador destinatário (RN13) e solicitação aberta
+                CTRL->>ORC: update(valor, observacao_prestador, respondido_em)
+                ORC-)OBS: updated(solicitacao)
+                OBS->>+NS: solicitacaoAlterada(solicitacao)
+                Note over NS: cria a notificação "orcamento-recebido" para o Contratador
+                deactivate NS
+            else outro usuário ou solicitação cancelada ou decidida
+                CTRL-->>MOD: 403 ou 422
+                MOD-)P: informarErro(mensagem)
+            end
+        end
+        opt resposta registrada
+            CTRL->>ORC: solicitante() e usuarioPrestador()
+            ORC-->>CTRL: contratador, prestador
+            CTRL->>+LIS: handle(evento)
+            LIS->>MAIL: «create» (email, nome, prestador)
+            LIS->>MAIL: queue()
+            deactivate LIS
+            CTRL-->>MOD: 200 SolicitacaoCompletaResource
+            MOD-)P: exibirConfirmacao()
+            MAIL-)EM: send()
+            Note over MAIL,EM: envio feito depois pelo worker da fila
+        end
+    else valor ausente, zero ou negativo (RN05)
         CTRL-->>MOD: 422 mensagens de validação
         MOD-)P: indicarCorrecoes(erros)
     end
     deactivate CTRL
     deactivate MOD
+    deactivate SEC
 ```
 
 ### Sequência da UC27: Aceitar orçamento
 
-O aceite e a criação do acordo ocorrem dentro do fragmento `critical`, que representa a transação do banco de dados (`DB::transaction`): ou as duas gravações acontecem, ou nenhuma acontece (RN06). Depois do aceite, a tela solicita o endereço do WhatsApp do Prestador, o que corresponde à UC28 (Enviar orçamento ao WhatsApp), incluída por este caso de uso.
+A tela de detalhes carrega a solicitação pela operação `show`, que só a entrega às duas partes envolvidas. Depois que o Contratador confirma o aceite, a transação lê a solicitação com bloqueio, confere a política de acesso (RN14) e o estado do orçamento (RN15), marca o orçamento como aceito e cria o acordo (RN06 e RN16). Com o contato liberado (RN19), o Contratador pode abrir a conversa no WhatsApp, o que corresponde à UC28 (Enviar orçamento ao WhatsApp), incluída por este caso de uso.
 
 ```mermaid
 sequenceDiagram
     actor C as Contratador
-    participant UI as «boundary»<br/>:DetalhesSolicitacaoView
-    participant CTRL as «control»<br/>:SolicitacaoOrcamentoController
-    participant SRV as «control»<br/>:OrcamentoService
-    participant ACE as «control»<br/>:AceitaOrcamento
-    participant CRI as «control»<br/>:CriaAcordo
+    participant UI as «boundary»<br/>:SolicitacaoView
+    participant CTRL as «control»<br/>:IntegracaoOrcamentoController
+    participant POL as «control»<br/>:PrestadorOrcamentoPolicy
     participant ORC as «entity»<br/>:PrestadorOrcamento
+    participant OBS as «control»<br/>:SolicitacaoObserver
+    participant NS as «control»<br/>:NotificacoesService
     participant ACO as «entity»<br/>:Acordo
     actor WA as WhatsApp
 
-    Note over C,ORC: ref Consultar orçamento respondido (passos 1 a 4, planejado, issues 64 e 71)
+    C->>+UI: abrirSolicitacao(id)
+    UI->>CTRL: show(solicitacao)
+    Note over UI,CTRL: GET /api/orcamentos/{solicitacao}
+    CTRL->>POL: view(usuario, solicitacao)
+    CTRL-->>UI: 200 SolicitacaoCompletaResource
+    UI-)C: exibirOrcamento(valor, observacao)
+    C->>UI: aceitar()
+    UI-)C: pedirConfirmacao()
     break Contratador desiste do aceite
         C->>UI: fechar()
     end
-    C->>+UI: aceitar()
-    UI->>+CTRL: aceitaOrcamento(idSolicitacao)
+    C->>UI: confirmar()
+    UI->>+CTRL: aceitar(idSolicitacao)
     Note over UI,CTRL: POST /api/orcamentos/aceitar/{idSolicitacao}
-    CTRL->>+SRV: aceitaOrcamento(idSolicitacao)
-    SRV->>ORC: porId(idSolicitacao)
-    ORC-->>SRV: solicitacao
-    Note over SRV,ORC: verificação da RN14 e da RN15 planejada
-    alt orçamento apto para aceite (RN14 e RN15)
-        critical transação DB::transaction (RN06 e RN16)
-            SRV->>+ACE: executa(solicitacao)
-            ACE->>ORC: update(aceito = true)
-            ACE-->>-SRV: solicitacao
-            SRV->>+CRI: executa(solicitacao)
-            CRI->>ACO: «create» create(orcamento_id, finalizado = false)
-            CRI-->>-SRV: acordo
+    critical transação DB::transaction (RN06 e RN16)
+        CTRL->>ORC: lockForUpdate()->findOrFail(idSolicitacao)
+        ORC-->>CTRL: solicitacao
+        CTRL->>+POL: decidir(usuario, solicitacao)
+        POL-->>-CTRL: autorizado
+        CTRL->>CTRL: exigeAberta(solicitacao)
+        alt Contratador da solicitação (RN14) e orçamento respondido e sem decisão (RN15)
+            CTRL->>ORC: update(aceito = true, decidido_em)
+            ORC-)OBS: updated(solicitacao)
+            OBS->>+NS: solicitacaoAlterada(solicitacao)
+            Note over NS: cria a notificação "orcamento-aceito" para o Prestador
+            deactivate NS
+            CTRL->>ACO: «create» firstOrCreate(orcamento_id, finalizado = false)
+            CTRL-->>UI: 200 SolicitacaoCompletaResource
+            UI-)C: exibirContatoLiberado()
+        else outro usuário ou orçamento indisponível para aceite
+            CTRL-->>UI: 403 ou 422
+            UI-)C: informarIndisponibilidade(mensagem)
         end
-        SRV-->>CTRL: acordo
-        CTRL-->>UI: 200 Acordo criado!
-        Note over UI,WA: UC28 Enviar orçamento ao WhatsApp (incluído)
-        UI->>CTRL: redirecionaWhatsapp(idSolicitacao)
-        Note over UI,CTRL: GET /api/orcamentos/redirect/{idSolicitacao}
-        CTRL->>SRV: redirecionaWhatsapp(idSolicitacao)
-        SRV->>ORC: porId(idSolicitacao)
-        ORC-->>SRV: solicitacao
-        SRV->>ORC: usuarioPrestador()
-        ORC-->>SRV: prestador
-        SRV->>SRV: formatoInternacionalCelular(contato)
-        SRV-->>CTRL: url wa.me
-        CTRL-->>UI: 302 redirecionamento para a url
-        UI-)WA: abrirConversa(url)
-    else orçamento indisponível para aceite
-        SRV-->>CTRL: orçamento indisponível
-        CTRL-->>UI: erro
-        UI-)C: informarIndisponibilidade()
     end
-    deactivate SRV
     deactivate CTRL
+    opt orçamento aceito: UC28 Enviar orçamento ao WhatsApp (RN19)
+        C->>UI: abrirWhatsapp()
+        UI->>+CTRL: whatsapp(idSolicitacao, formato = json)
+        Note over UI,CTRL: GET /api/orcamentos/redirect/{idSolicitacao}
+        CTRL->>ORC: findOrFail(idSolicitacao)
+        CTRL->>POL: view(usuario, solicitacao)
+        CTRL->>ORC: usuarioPrestador()
+        ORC-->>CTRL: prestador
+        CTRL->>CTRL: montarUrl(telefone com 55, descrição do serviço)
+        CTRL-->>-UI: 200 { url }
+        UI-)WA: abrirConversa(url)
+    end
     deactivate UI
 ```
 
 ### Sequência da UC29: Recusar orçamento
 
-A recusa segue o mesmo caminho do aceite até o `OrcamentoService`, mas a ação `RecusaOrcamento` apenas registra a decisão no orçamento, sem criar acordo (RN17).
+A recusa segue o mesmo caminho do aceite até a verificação do estado do orçamento, mas apenas registra a decisão, sem criar acordo (RN17). O observador notifica o Prestador.
 
 ```mermaid
 sequenceDiagram
     actor C as Contratador
-    participant UI as «boundary»<br/>:DetalhesSolicitacaoView
-    participant CTRL as «control»<br/>:SolicitacaoOrcamentoController
-    participant SRV as «control»<br/>:OrcamentoService
-    participant REC as «control»<br/>:RecusaOrcamento
+    participant UI as «boundary»<br/>:SolicitacaoView
+    participant CTRL as «control»<br/>:IntegracaoOrcamentoController
+    participant POL as «control»<br/>:PrestadorOrcamentoPolicy
     participant ORC as «entity»<br/>:PrestadorOrcamento
+    participant OBS as «control»<br/>:SolicitacaoObserver
+    participant NS as «control»<br/>:NotificacoesService
 
-    Note over C,ORC: ref Consultar orçamento respondido (passos 1 a 4, planejado, issues 64 e 71)
+    Note over C,ORC: ref Consultar orçamento (mesma interação da UC27: GET /api/orcamentos/{solicitacao})
+    C->>+UI: recusar()
+    UI-)C: pedirConfirmacao()
     break Contratador desiste da recusa
         C->>UI: fechar()
     end
-    C->>+UI: recusar()
-    UI->>+CTRL: recusaOrcamento(idSolicitacao)
+    C->>UI: confirmar()
+    UI->>+CTRL: recusar(idSolicitacao)
     Note over UI,CTRL: PUT /api/orcamentos/recusar/{idSolicitacao}
-    CTRL->>+SRV: recusaOrcamento(idSolicitacao)
-    SRV->>ORC: porId(idSolicitacao)
-    ORC-->>SRV: solicitacao
-    Note over SRV,ORC: verificação da RN14 e da RN15 planejada
-    alt orçamento apto para recusa (RN14 e RN15)
-        SRV->>+REC: executa(solicitacao)
-        REC->>ORC: update(aceito = false)
-        REC-->>-SRV: solicitacao
-        Note over SRV,ORC: nenhum acordo é criado (RN17)
-        SRV-->>CTRL: solicitacao
-        CTRL-->>UI: 200 Orçamento recusado com sucesso!
-        UI-)C: exibirConfirmacao()
-    else orçamento indisponível para recusa
-        SRV-->>CTRL: orçamento indisponível
-        CTRL-->>UI: erro
-        UI-)C: informarIndisponibilidade()
+    critical transação DB::transaction
+        CTRL->>ORC: lockForUpdate()->findOrFail(idSolicitacao)
+        ORC-->>CTRL: solicitacao
+        CTRL->>+POL: decidir(usuario, solicitacao)
+        POL-->>-CTRL: autorizado
+        CTRL->>CTRL: exigeAberta(solicitacao)
+        alt Contratador da solicitação (RN14) e orçamento respondido e sem decisão (RN15)
+            CTRL->>ORC: update(aceito = false, decidido_em)
+            Note over CTRL,ORC: nenhum acordo é criado (RN17)
+            ORC-)OBS: updated(solicitacao)
+            OBS->>+NS: solicitacaoAlterada(solicitacao)
+            Note over NS: cria a notificação "orcamento-recusado" para o Prestador
+            deactivate NS
+            CTRL-->>UI: 200 SolicitacaoCompletaResource
+            UI-)C: exibirConfirmacao()
+        else outro usuário ou orçamento indisponível para recusa
+            CTRL-->>UI: 403 ou 422
+            UI-)C: informarIndisponibilidade(mensagem)
+        end
     end
-    deactivate SRV
     deactivate CTRL
     deactivate UI
 ```
 
 ### Situação no código
 
-Os diagramas representam o comportamento especificado nos casos de uso. As verificações indicadas nas notas como planejadas (RN12 na UC25, RN13 na UC26, RN14 e RN15 na UC27 e na UC29) ainda não existem no código, e as telas que iniciam a UC26, a UC27 e a UC29 estão em desenvolvimento. O resumo do que já está implementado está na página [Situação do projeto](https://github.com/quokequack/Workinhoo/wiki/Situação-do-projeto).
+Os quatro casos de uso estão implementados de ponta a ponta: as telas chamam as rotas da API, e as regras RN12 a RN17, RN19 e RN21 são verificadas no `IntegracaoOrcamentoController` e na `PrestadorOrcamentoPolicy`. O resumo do que está implementado em todo o sistema está na seção [Situação da implementação](#situação-da-implementação).
 
 ---
 
-## Diagramas de comunicação
+## Diagramas de Comunicação
 
 O diagrama de comunicação apresenta as mesmas mensagens do diagrama de sequência, mas organizadas a partir dos vínculos entre os objetos, e não da linha do tempo. A ordem é dada pela numeração das mensagens, que segue o padrão decimal aninhado: a mensagem 4.1 é enviada durante a execução da mensagem 4, e a 4.1.2, durante a execução da 4.1 (BEZERRA, 2015). Os diagramas desta página são equivalentes aos [diagramas de sequência](#diagramas-de-sequência) dos mesmos casos de uso.
 
@@ -596,7 +713,7 @@ Convenções adotadas:
 - cada mensagem segue o formato `número [condição]: retorno := operação(argumentos)`, em que a condição de guarda e a variável de retorno são opcionais;
 - a condição de guarda entre colchetes indica que a mensagem só é enviada se a condição for verdadeira; na UC25, por exemplo, `3 [desiste]: fechar()` corresponde ao fluxo alternativo de desistência, e `4 [confirma]: enviar()`, ao fluxo principal;
 - cada seta agrupa as mensagens enviadas naquele sentido entre dois objetos; a distinção entre mensagens síncronas e assíncronas aparece nos diagramas de sequência;
-- as notas amarelas, ligadas aos objetos por linhas pontilhadas, indicam usos de interação (`ref`) e restrições que não são mensagens.
+- as notas amarelas, ligadas aos objetos por linhas pontilhadas, indicam usos de interação (`ref`) e restrições que não são mensagens, como a transação do banco de dados.
 
 ### Comunicação da UC25: Solicitar orçamento
 
@@ -605,27 +722,35 @@ Convenções adotadas:
 flowchart TB
     C(["«actor»<br/>Contratador"])
     UI["«boundary»<br/>:ModalSolicitarOrcamento"]
-    CTRL["«control»<br/>:SolicitacaoOrcamentoController"]
-    REQ["«control»<br/>:SolicitacaoOrcamentoRequest"]
-    ACT["«control»<br/>:CriaSolicitacao"]
+    CTRL["«control»<br/>:IntegracaoOrcamentoController"]
+    PRE["«entity»<br/>:Prestador"]
     ORC["«entity»<br/>:PrestadorOrcamento"]
+    OBS["«control»<br/>:SolicitacaoObserver"]
+    NS["«control»<br/>:NotificacoesService"]
+    NOT["«entity»<br/>:Notificacao"]
     LIS["«control»<br/>:NovaSolicitacaoOrcamentoListener"]
     MAIL["«boundary»<br/>:NovaSolicitacaoOrcamentoMailable"]
     EM(["«actor»<br/>Serviço de e-mail"])
+    N1["4.1.4 é executada em transação"]:::nota
 
-    C -->|"1: solicitarOrcamento(prestador)<br/>2: informarDados(servico, local, descricao, horarios)<br/>3 [desiste]: fechar()<br/>4 [confirma]: enviar()"| UI
-    UI -->|"1.1: exibirFormulario(servicos, bairros, horarios)<br/>4.2 [dados válidos]: exibirConfirmacao()<br/>4.3 [dados inválidos ou incompletos]: indicarCorrecoes(erros)"| C
-    UI -->|"4.1: resposta := novaSolicitacao(prestador_id, especialidade_prestador_id, descricao)"| CTRL
-    CTRL -->|"4.1.1: resultado := validateResolved()"| REQ
-    CTRL -->|"4.1.2 [dados válidos]: solicitacao := executa(dto)"| ACT
-    ACT -->|"4.1.2.1: «create» create(dados)"| ORC
-    CTRL -->|"4.1.3 [dados válidos]: prestador := usuarioPrestador()"| ORC
-    CTRL -->|"4.1.4 [dados válidos]: handle(evento)"| LIS
-    LIS -->|"4.1.4.1: «create» (email, nome)<br/>4.1.4.2: queue()"| MAIL
-    MAIL -->|"4.1.4.2.1: send()"| EM
+    C -->|"1: solicitarOrcamento(prestador)<br/>2: informarDados(especialidade, servico, bairro, descricao, horarios, anexos)<br/>3 [desiste]: fechar()<br/>4 [confirma]: enviar()"| UI
+    UI -->|"1.1: exibirFormulario(especialidades, bairros, horarios)<br/>4.2 [dados válidos]: exibirConfirmacao()<br/>4.3 [inválidos, especialidade não oferecida ou prestador indisponível]: indicarCorrecoes(erros)"| C
+    UI -->|"4.1: resposta := criar(prestador_id, especialidade, servico, cidade, bairro, descricao, horarios, anexos)"| CTRL
+    CTRL -->|"4.1.1: validate(regras)"| CTRL
+    CTRL -->|"4.1.2: prestador := findOrFail(prestador_id)<br/>4.1.3: especialidade := especialidades()"| PRE
+    CTRL -->|"4.1.4 [válido, RN12 e RN21]: «create» create(dados)"| ORC
+    ORC -->|"4.1.4.1: created(solicitacao)"| OBS
+    OBS -->|"4.1.4.1.1: novaSolicitacao(solicitacao)"| NS
+    NS -->|"4.1.4.1.1.1: «create» create(usuario_id, nova-solicitacao, titulo, texto)"| NOT
+    CTRL -->|"4.1.5 [válido]: handle(evento)"| LIS
+    LIS -->|"4.1.5.1: «create» (email, nome)<br/>4.1.5.2: queue()"| MAIL
+    MAIL -->|"4.1.5.2.1: send()"| EM
+    N1 -.- CTRL
+
+    classDef nota fill:#fff5ad,stroke:#aaaa33,color:#333333
 ```
 
-As mensagens 1 a 4 são enviadas pelo Contratador à tela de solicitação. A mensagem 4.1 corresponde à requisição `POST /api/orcamentos/nova-solicitacao`, e as mensagens aninhadas nela (4.1.1 a 4.1.4) são executadas pelo controlador. O envio do e-mail (4.1.4.2.1) é feito pelo worker da fila, depois da resposta ao Contratador.
+As mensagens 1 a 4 são enviadas pelo Contratador à tela de solicitação. A mensagem 4.1 corresponde à requisição `POST /api/orcamentos/nova-solicitacao`, e as mensagens aninhadas nela (4.1.1 a 4.1.5) são executadas pelo controlador. A mensagem 4.1.4.1 é o evento de modelo do Eloquent que aciona o observador, e o envio do e-mail (4.1.5.2.1) é feito pelo worker da fila, depois da resposta ao Contratador.
 
 ### Comunicação da UC26: Responder orçamento
 
@@ -633,32 +758,39 @@ As mensagens 1 a 4 são enviadas pelo Contratador à tela de solicitação. A me
 %%{init: {"themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
     P(["«actor»<br/>Prestador"])
+    SEC["«boundary»<br/>:SecaoSolicitacoesRecebidas"]
     MOD["«boundary»<br/>:ModalResponderSolicitacao"]
-    CTRL["«control»<br/>:SolicitacaoOrcamentoController"]
-    REQ["«control»<br/>:RespostaOrcamentoRequest"]
-    ACT["«control»<br/>:RespondeSolicitacao"]
+    CTRL["«control»<br/>:IntegracaoOrcamentoController"]
+    POL["«control»<br/>:PrestadorOrcamentoPolicy"]
     ORC["«entity»<br/>:PrestadorOrcamento"]
+    OBS["«control»<br/>:SolicitacaoObserver"]
+    NS["«control»<br/>:NotificacoesService"]
     LIS["«control»<br/>:RespostaSolicitacaoOrcamentoListener"]
     MAIL["«boundary»<br/>:RespostaSolicitacaoOrcamentoMailable"]
     EM(["«actor»<br/>Serviço de e-mail"])
-    N1["ref: Consultar solicitações recebidas<br/>(passos 1 a 4, planejado, issue 64)"]:::nota
+    N1["3.1.2 a 3.1.5 são executadas na mesma<br/>transação, com bloqueio da linha"]:::nota
 
-    P -->|"1: informarResposta(valor, observacoes)<br/>2 [desiste]: fechar()<br/>3 [confirma]: enviar()"| MOD
-    MOD -->|"3.2 [valor válido]: exibirConfirmacao()<br/>3.3 [valor inválido]: indicarCorrecoes(erros)"| P
-    MOD -.- N1
-    MOD -->|"3.1: resposta := novaResposta(solicitacao_id, valor, observacao_prestador)"| CTRL
-    CTRL -->|"3.1.1: resultado := validateResolved()"| REQ
-    CTRL -->|"3.1.2 [valor válido]: solicitacao := executa(dto)"| ACT
-    ACT -->|"3.1.2.1: solicitacao := porId(solicitacao_id)<br/>3.1.2.2: update(valor, observacao_prestador)"| ORC
-    CTRL -->|"3.1.3 [valor válido]: contratador := solicitante()<br/>3.1.4 [valor válido]: prestador := usuarioPrestador()"| ORC
-    CTRL -->|"3.1.5 [valor válido]: handle(evento)"| LIS
-    LIS -->|"3.1.5.1: «create» (email, nome, prestador)<br/>3.1.5.2: queue()"| MAIL
-    MAIL -->|"3.1.5.2.1: send()"| EM
+    P -->|"1: acessarSolicitacoesRecebidas()<br/>2: abrirResposta(solicitacao)"| SEC
+    SEC -->|"1.2: exibirSolicitacoes(solicitacoes)"| P
+    SEC -->|"1.1: lista := index(papel = prestador)"| CTRL
+    SEC -->|"2.1: abrir(solicitacao)"| MOD
+    P -->|"3: informarResposta(valor, observacoes)<br/>4 [desiste]: fechar()<br/>5 [confirma]: enviar()"| MOD
+    MOD -->|"5.2 [respondida]: exibirConfirmacao()<br/>5.3 [inválida, sem permissão ou solicitação indisponível]: indicarCorrecoes(erros)"| P
+    MOD -->|"5.1: resposta := responder(solicitacao_id, valor, observacao)"| CTRL
+    CTRL -->|"5.1.1: validate(regras)<br/>5.1.4: exigeAberta(solicitacao)"| CTRL
+    CTRL -->|"1.1.1: solicitacoes := query()->get()<br/>5.1.2 [valor válido]: solicitacao := lockForUpdate()->findOrFail(id)<br/>5.1.5 [autorizado e aberta]: update(valor, observacao_prestador, respondido_em)<br/>5.1.6: solicitante() e usuarioPrestador()"| ORC
+    CTRL -->|"5.1.3: autorizado := responder(usuario, solicitacao)"| POL
+    ORC -->|"5.1.5.1: updated(solicitacao)"| OBS
+    OBS -->|"5.1.5.1.1: solicitacaoAlterada(solicitacao)"| NS
+    CTRL -->|"5.1.7 [respondida]: handle(evento)"| LIS
+    LIS -->|"5.1.7.1: «create» (email, nome, prestador)<br/>5.1.7.2: queue()"| MAIL
+    MAIL -->|"5.1.7.2.1: send()"| EM
+    N1 -.- CTRL
 
     classDef nota fill:#fff5ad,stroke:#aaaa33,color:#333333
 ```
 
-A resposta é registrada pela mensagem 3.1.2, que localiza a solicitação (3.1.2.1) e grava o valor e as observações (3.1.2.2). As mensagens 3.1.3 e 3.1.4 obtêm o Contratador e o Prestador, cujos nomes e e-mail compõem a notificação enviada pela mensagem 3.1.5.
+A mensagem 1.1 corresponde à requisição `GET /api/orcamentos?papel=prestador`, e a 5.1, à requisição `POST /api/orcamentos/nova-resposta`. A política de acesso (5.1.3) confere a RN13, e a operação `exigeAberta` (5.1.4) recusa solicitações canceladas ou já decididas. A notificação "orcamento-recebido" é criada pelo serviço de notificações durante a mensagem 5.1.5.1.1.
 
 ### Comunicação da UC27: Aceitar orçamento
 
@@ -666,35 +798,32 @@ A resposta é registrada pela mensagem 3.1.2, que localiza a solicitação (3.1.
 %%{init: {"themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
     C(["«actor»<br/>Contratador"])
-    UI["«boundary»<br/>:DetalhesSolicitacaoView"]
-    CTRL["«control»<br/>:SolicitacaoOrcamentoController"]
-    SRV["«control»<br/>:OrcamentoService"]
-    ACE["«control»<br/>:AceitaOrcamento"]
-    CRI["«control»<br/>:CriaAcordo"]
+    UI["«boundary»<br/>:SolicitacaoView"]
+    CTRL["«control»<br/>:IntegracaoOrcamentoController"]
+    POL["«control»<br/>:PrestadorOrcamentoPolicy"]
     ORC["«entity»<br/>:PrestadorOrcamento"]
+    OBS["«control»<br/>:SolicitacaoObserver"]
+    NS["«control»<br/>:NotificacoesService"]
     ACO["«entity»<br/>:Acordo"]
     WA(["«actor»<br/>WhatsApp"])
-    N1["ref: Consultar orçamento respondido<br/>(passos 1 a 4, planejado, issues 64 e 71)"]:::nota
-    N2["2.1.1.2 e 2.1.1.3 são executadas na<br/>mesma transação (RN06 e RN16)"]:::nota
+    N1["3.1.1 a 3.1.5 são executadas na mesma<br/>transação (RN06 e RN16)"]:::nota
 
-    C -->|"1 [desiste]: fechar()<br/>2 [confirma]: aceitar()"| UI
-    UI -->|"2.4 [indisponível para aceite]: informarIndisponibilidade()"| C
-    UI -.- N1
-    UI -->|"2.1: resposta := aceitaOrcamento(idSolicitacao)<br/>2.2 [apto para aceite]: url := redirecionaWhatsapp(idSolicitacao)"| CTRL
-    CTRL -->|"2.1.1: acordo := aceitaOrcamento(idSolicitacao)<br/>2.2.1: url := redirecionaWhatsapp(idSolicitacao)"| SRV
-    SRV -->|"2.1.1.1: solicitacao := porId(idSolicitacao)<br/>2.2.1.1: solicitacao := porId(idSolicitacao)<br/>2.2.1.2: prestador := usuarioPrestador()"| ORC
-    SRV -->|"2.1.1.2 [apto para aceite]: solicitacao := executa(solicitacao)"| ACE
-    ACE -->|"2.1.1.2.1: update(aceito = true)"| ORC
-    SRV -->|"2.1.1.3 [apto para aceite]: acordo := executa(solicitacao)"| CRI
-    CRI -->|"2.1.1.3.1: «create» create(orcamento_id, finalizado = false)"| ACO
-    SRV -->|"2.2.1.3: numero := formatoInternacionalCelular(contato)"| SRV
-    UI -->|"2.3 [apto para aceite]: abrirConversa(url)"| WA
-    N2 -.- SRV
+    C -->|"1: abrirSolicitacao(id)<br/>2: aceitar()<br/>3 [desiste]: fechar()<br/>3 [confirma]: confirmar()<br/>4 [aceito]: abrirWhatsapp()"| UI
+    UI -->|"1.2: exibirOrcamento(valor, observacao)<br/>2.1: pedirConfirmacao()<br/>3.2 [aceito]: exibirContatoLiberado()<br/>3.3 [indisponível para aceite]: informarIndisponibilidade()"| C
+    UI -->|"1.1: solicitacao := show(solicitacao)<br/>3.1: resposta := aceitar(idSolicitacao)<br/>4.1: url := whatsapp(idSolicitacao, formato = json)"| CTRL
+    CTRL -->|"1.1.1: view(usuario, solicitacao)<br/>3.1.2: autorizado := decidir(usuario, solicitacao)<br/>4.1.2: view(usuario, solicitacao)"| POL
+    CTRL -->|"3.1.3: exigeAberta(solicitacao)<br/>4.1.4: url := montarUrl(telefone, descricao)"| CTRL
+    CTRL -->|"3.1.1: solicitacao := lockForUpdate()->findOrFail(id)<br/>3.1.4 [apto para aceite]: update(aceito = true, decidido_em)<br/>4.1.1: solicitacao := findOrFail(id)<br/>4.1.3: prestador := usuarioPrestador()"| ORC
+    ORC -->|"3.1.4.1: updated(solicitacao)"| OBS
+    OBS -->|"3.1.4.1.1: solicitacaoAlterada(solicitacao)"| NS
+    CTRL -->|"3.1.5 [apto para aceite]: «create» firstOrCreate(orcamento_id, finalizado = false)"| ACO
+    UI -->|"4.2: abrirConversa(url)"| WA
+    N1 -.- CTRL
 
     classDef nota fill:#fff5ad,stroke:#aaaa33,color:#333333
 ```
 
-A mensagem 2.1 registra o aceite e cria o acordo; a 2.2 obtém o endereço do WhatsApp (UC28, incluída) e a 2.3 abre a conversa com o Prestador. A mensagem reflexiva 2.2.1.3 representa a chamada da operação privada `formatoInternacionalCelular` pelo próprio `OrcamentoService`. Quando o orçamento não está apto para aceite, as mensagens 2.1.1.2 a 2.3 não são enviadas, e a tela informa a indisponibilidade ao Contratador (2.4).
+A mensagem 3.1 registra o aceite e cria o acordo; a 4.1 obtém o endereço do WhatsApp (UC28, incluída) e a 4.2 abre a conversa com o Prestador. As mensagens reflexivas 3.1.3 e 4.1.4 representam as operações privadas do próprio controlador. Quando o orçamento não está apto para aceite, as mensagens 3.1.4 e 3.1.5 não são enviadas, e a tela informa a indisponibilidade ao Contratador (3.3).
 
 ### Comunicação da UC29: Recusar orçamento
 
@@ -702,28 +831,30 @@ A mensagem 2.1 registra o aceite e cria o acordo; a 2.2 obtém o endereço do Wh
 %%{init: {"themeVariables": {"fontSize": "12px"}}}%%
 flowchart TB
     C(["«actor»<br/>Contratador"])
-    UI["«boundary»<br/>:DetalhesSolicitacaoView"]
-    CTRL["«control»<br/>:SolicitacaoOrcamentoController"]
-    SRV["«control»<br/>:OrcamentoService"]
-    REC["«control»<br/>:RecusaOrcamento"]
+    UI["«boundary»<br/>:SolicitacaoView"]
+    CTRL["«control»<br/>:IntegracaoOrcamentoController"]
+    POL["«control»<br/>:PrestadorOrcamentoPolicy"]
     ORC["«entity»<br/>:PrestadorOrcamento"]
-    N1["ref: Consultar orçamento respondido<br/>(passos 1 a 4, planejado, issues 64 e 71)"]:::nota
+    OBS["«control»<br/>:SolicitacaoObserver"]
+    NS["«control»<br/>:NotificacoesService"]
+    N1["ref: Consultar orçamento<br/>(mesma interação da UC27)"]:::nota
     N2["nenhum acordo é criado (RN17)"]:::nota
 
-    C -->|"1 [desiste]: fechar()<br/>2 [confirma]: recusar()"| UI
-    UI -->|"2.2 [apto para recusa]: exibirConfirmacao()<br/>2.3 [indisponível para recusa]: informarIndisponibilidade()"| C
+    C -->|"1: recusar()<br/>2 [desiste]: fechar()<br/>2 [confirma]: confirmar()"| UI
+    UI -->|"1.1: pedirConfirmacao()<br/>2.2 [apto para recusa]: exibirConfirmacao()<br/>2.3 [indisponível para recusa]: informarIndisponibilidade()"| C
     UI -.- N1
-    UI -->|"2.1: resposta := recusaOrcamento(idSolicitacao)"| CTRL
-    CTRL -->|"2.1.1: solicitacao := recusaOrcamento(idSolicitacao)"| SRV
-    SRV -->|"2.1.1.1: solicitacao := porId(idSolicitacao)"| ORC
-    SRV -->|"2.1.1.2 [apto para recusa]: solicitacao := executa(solicitacao)"| REC
-    REC -->|"2.1.1.2.1: update(aceito = false)"| ORC
-    N2 -.- REC
+    UI -->|"2.1: resposta := recusar(idSolicitacao)"| CTRL
+    CTRL -->|"2.1.2: autorizado := decidir(usuario, solicitacao)"| POL
+    CTRL -->|"2.1.3: exigeAberta(solicitacao)"| CTRL
+    CTRL -->|"2.1.1: solicitacao := lockForUpdate()->findOrFail(id)<br/>2.1.4 [apto para recusa]: update(aceito = false, decidido_em)"| ORC
+    ORC -->|"2.1.4.1: updated(solicitacao)"| OBS
+    OBS -->|"2.1.4.1.1: solicitacaoAlterada(solicitacao)"| NS
+    N2 -.- ORC
 
     classDef nota fill:#fff5ad,stroke:#aaaa33,color:#333333
 ```
 
-A recusa altera apenas o campo `aceito` do orçamento (2.1.1.2.1) e não envolve a entidade `Acordo` (RN17).
+A recusa altera apenas os campos `aceito` e `decidido_em` do orçamento (2.1.4) e não envolve a entidade `Acordo` (RN17). A notificação "orcamento-recusado" é criada para o Prestador durante a mensagem 2.1.4.1.1.
 
 ---
 
@@ -732,5 +863,11 @@ A recusa altera apenas o campo `aceito` do orçamento (2.1.1.2.1) e não envolve
 BEZERRA, Eduardo. **Princípios de análise e projeto de sistemas com UML**. 3. ed. Rio de Janeiro: Elsevier, 2015. Cap. 5: Modelagem de classes de análise; Cap. 7: Modelagem de interações.
 
 OLIVEIRA, Augusto Cesar Melo de. **Material de aula da disciplina Análise e Projeto de Sistemas de Informação**. Maceió: IFAL, 2026.
+
+BEZERRA, Eduardo. **Princípios de análise e projeto de sistemas com UML**. 3. ed. Rio de Janeiro: Elsevier, 2015. Cap. 7: Modelagem de interações.
+
+GUEDES, Gilleanes T. A. **UML 2**: uma abordagem prática. 3. ed. São Paulo: Novatec, 2018.
+
+OBJECT MANAGEMENT GROUP. **OMG Unified Modeling Language (OMG UML)**: version 2.5.1. Needham: OMG, 2017. Disponível em: https://www.omg.org/spec/UML/2.5.1. Acesso em: 10 dez. 2026.
 
 A fonte destes diagramas está em [docs/diagramas](https://github.com/quokequack/Workinhoo/tree/main/docs/diagramas) e no [site oficial](https://isaquebraga.github.io/docs-workinhoo/docs/diagramas).
