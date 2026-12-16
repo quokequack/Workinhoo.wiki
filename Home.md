@@ -6,11 +6,11 @@ O projeto nasceu no componente curricular **Projeto Integrador** do Bacharelado 
 
 | | |
 |---|---|
-| 📘 Documentação oficial | [isaquebraga.github.io/docs-workinhoo](https://isaquebraga.github.io/docs-workinhoo/) |
-| 💻 Repositório principal | [quokequack/Workinhoo](https://github.com/quokequack/Workinhoo) |
-| ⚙️ API (Laravel) | [workinhoo-api](https://github.com/igorrochap/workinhoo-api) |
-| 🖥️ Front-end (Vue.js) | [workinhoo-front](https://github.com/igorrochap/workinhoo-front) |
-| 📂 Especificação versionada | [pasta docs](https://github.com/quokequack/Workinhoo/tree/main/docs) |
+| Documentação oficial | [isaquebraga.github.io/docs-workinhoo](https://isaquebraga.github.io/docs-workinhoo/) |
+| Repositório principal | [quokequack/Workinhoo](https://github.com/quokequack/Workinhoo) |
+| API (Laravel) | [workinhoo-api](https://github.com/igorrochap/workinhoo-api) |
+| Front-end (Vue.js) | [workinhoo-front](https://github.com/igorrochap/workinhoo-front) |
+| Especificação versionada | [pasta docs](https://github.com/quokequack/Workinhoo/tree/main/docs) |
 
 ## O problema
 
