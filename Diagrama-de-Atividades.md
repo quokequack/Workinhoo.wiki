@@ -8,9 +8,9 @@ Artefato da issue [#78](https://github.com/quokequack/Workinhoo/issues/78), mile
 
 | Arquivo | Finalidade |
 |---|---|
-| [`diagrama-atividade-contratacao-servico.drawio`](https://github.com/quokequack/Workinhoo/blob/main/docs/diagramas/atividade/diagrama-atividade-contratacao-servico.drawio) | Fonte editável, abre no diagrams.net (app.diagrams.net ou extensão do VS Code) |
-| [`diagrama-atividade-contratacao-servico.svg`](https://github.com/quokequack/Workinhoo/blob/main/docs/diagramas/atividade/diagrama-atividade-contratacao-servico.svg) | Versão vetorial, indicada para a wiki e para impressão |
-| [`diagrama-atividade-contratacao-servico.png`](https://github.com/quokequack/Workinhoo/blob/main/docs/diagramas/atividade/diagrama-atividade-contratacao-servico.png) | Imagem em alta resolução (2320 x 3160 px), indicada para o documento da AV2 |
+| `diagrama-atividade-contratacao-servico.drawio` | Fonte editável, abre no diagrams.net (app.diagrams.net ou extensão do VS Code) |
+| `diagrama-atividade-contratacao-servico.svg` | Versão vetorial, indicada para a wiki e para impressão |
+| `diagrama-atividade-contratacao-servico.png` | Imagem em alta resolução (2320 x 3160 px), indicada para o documento da AV2 |
 
 ## Objetivo
 
@@ -18,7 +18,7 @@ O diagrama representa o processo de negócio central do Workinhoo: a contrataç�
 
 ## Descrição do processo
 
-O processo está organizado em três partições (raias): **Contratador**, **Sistema Workinhoo** e **Prestador**. Os nomes das raias seguem os perfis de usuário definidos no [Escopo do projeto](https://github.com/quokequack/Workinhoo/wiki/Escopo-do-projeto).
+O processo está organizado em três partições (raias): **Contratador**, **Sistema Workinhoo** e **Prestador**. Os nomes das raias seguem os perfis de usuário definidos na página Escopo do Projeto da wiki.
 
 O fluxo tem início quando o contratador busca prestadores por serviço e localização e consulta o perfil e o portfólio de um deles. Em seguida, ele solicita um orçamento, informando o serviço desejado, o local do atendimento, a descrição do trabalho e a faixa de horário. O sistema valida os dados da solicitação. Caso sejam inválidos, o fluxo retorna ao preenchimento da solicitação por meio de um nó de união. Caso sejam válidos, o sistema registra a solicitação e notifica o prestador por e-mail.
 
@@ -46,23 +46,31 @@ As condições de guarda seguem a convenção apresentada em aula, com `[else]` 
 
 ## Rastreabilidade
 
-A tabela relaciona cada trecho do diagrama aos casos de uso do catálogo da equipe ([Discussion #20](https://github.com/quokequack/Workinhoo/discussions/20)) e ao que já existe no código. Os casos de uso UC25, UC26, UC27 e UC29 estão detalhados em [casos de uso](https://github.com/quokequack/Workinhoo/wiki/Detalhamento-dos-Casos-de-Uso) e realizados nos diagramas [VCP](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#diagramas-de-classes-vcp), [de sequência](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#diagramas-de-sequência) e [de comunicação](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#diagramas-de-comunicação); os requisitos correspondentes estão no [documento de requisitos](https://github.com/quokequack/Workinhoo/wiki/Documento-de-requisitos).
+A tabela relaciona cada trecho do diagrama aos casos de uso do catálogo da equipe ([Discussion #20](https://github.com/quokequack/Workinhoo/discussions/20)) e ao que existe no código (branch `main` de 16/12/2026). Os casos de uso UC25, UC26, UC27 e UC29 estão detalhados em [casos de uso](https://github.com/quokequack/Workinhoo/wiki/Detalhamento-dos-Casos-de-Uso) e realizados nos diagramas [VCP](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#diagramas-de-classes-vcp), [de sequência](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#diagramas-de-sequência) e [de comunicação](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#diagramas-de-comunicação); os requisitos correspondentes estão no [documento de requisitos](https://github.com/quokequack/Workinhoo/wiki/Documento-de-requisitos).
 
 | Trecho do diagrama | Casos de uso | Implementação atual | Situação |
 |---|---|---|---|
-| Buscar prestadores por serviço e localização | UC18, UC19, UC20, UC39 e UC40 | Modelo de localização descrito na wiki; ainda sem endpoint de busca | Planejado |
-| Consultar perfil e portfólio do prestador | UC22 e UC23 | `GET /api/prestadores/{prestador}/portfolios` (`PortfolioController@index`) e tela de detalhes no front | Parcial |
-| Solicitar orçamento, validar, registrar e notificar o prestador | UC25 | `POST /api/orcamentos/nova-solicitacao` (`SolicitacaoOrcamentoRequest`, `CriaSolicitacao`, `NovaSolicitacaoOrcamentoEvent`) | Parcial (API pronta; a tela ainda não chama a API) |
-| Responder com valor e condições, validar, registrar e notificar o contratador | UC26 | `POST /api/orcamentos/nova-resposta` (`RespostaOrcamentoRequest`, `RespondeSolicitacao`, `RespostaSolicitacaoOrcamentoEvent`) | Parcial (API pronta; ainda sem tela) |
-| Analisar o orçamento, aceitar ou recusar, criar acordo e encaminhar ao WhatsApp | UC27, UC28, UC29, UC33 e UC41 | `POST /api/orcamentos/aceitar/{id}` (`OrcamentoService`: `AceitaOrcamento` e `CriaAcordo` em transação), `PUT /api/orcamentos/recusar/{id}` e `GET /api/orcamentos/redirect/{id}` | Parcial (API pronta, ainda sem tela; a mensagem enviada ao WhatsApp ainda é só uma saudação, e o escopo prevê o resumo do orçamento) |
-| Marcar como finalizado, encerrar acordo e gerar recibo | UC30, UC31 e UC32 | Modelos `Acordo` (campo `finalizado`) e `Recibo` (`data_servico`) e `AcordoRequest`; ainda sem rota | Parcial |
-| Avaliações em paralelo, registro e ranking | UC34, UC35, UC36 e UC37 | Telas `ModalAvaliarPrestador` e `AbaAvaliacoes` no front; ainda sem suporte na API | Planejado |
+| Buscar prestadores por serviço e localização | UC18, UC19, UC20, UC39 e UC40 | `GET /api/prestadores` (`BuscaPrestadores`), com filtros por serviço, cidade, bairro, CEP e localização atual, e `GET /api/bairros/proximo`; `BuscarView`, `CategoriasView` e `CategoriaView` | Implementado (a tela de busca ainda não tem campo de CEP) |
+| Consultar perfil e portfólio do prestador | UC22 e UC23 | `GET /api/prestadores/{prestador}` e `GET /api/prestadores/{prestador}/portfolios`; `PrestadorView` com as abas Sobre, Portfólio e Avaliações | Implementado |
+| Solicitar orçamento, validar, registrar e notificar o prestador | UC25 | `POST /api/orcamentos/nova-solicitacao` (`IntegracaoOrcamentoController@criar`), `NovaSolicitacaoOrcamentoEvent` e notificação no sistema; `ModalSolicitarOrcamento` | Implementado |
+| Responder com valor e condições, validar, registrar e notificar o contratador | UC26 | `POST /api/orcamentos/nova-resposta` (`@responder`, com a `PrestadorOrcamentoPolicy`), `RespostaSolicitacaoOrcamentoEvent` e notificação no sistema; `ModalResponderSolicitacao` | Implementado |
+| Analisar o orçamento, aceitar ou recusar, criar acordo e encaminhar ao WhatsApp | UC27, UC28, UC29, UC33 e UC41 | `POST /api/orcamentos/aceitar/{id}` (aceite e acordo na mesma transação), `PUT /api/orcamentos/recusar/{id}` e `GET /api/orcamentos/redirect/{id}`; `SolicitacaoView` | Implementado (a mensagem enviada ao WhatsApp traz a descrição do serviço, mas não o valor do orçamento) |
+| Marcar como finalizado, encerrar acordo e gerar recibo | UC30, UC31 e UC32 | `POST /api/orcamentos/finalizar/{id}`, que marca o acordo como finalizado e cria o recibo, e `GET /api/recibos/{recibo}`; botão da `SolicitacaoView` e `ReciboView` | Implementado |
+| Avaliações em paralelo, registro e ranking | UC34, UC35, UC36 e UC37 | `POST /api/avaliacoes` (`CriaAvaliacao`), estatísticas em `avaliacoes_estatisticas` e ordenação do Top 10 pela nota média; `ModalAvaliarPrestador` e `AbaAvaliacoes` | Implementado |
+
+O código também permite que o Contratador cancele a solicitação enquanto ela não foi aceita nem recusada (RF33). Esse caminho alternativo encerra o processo antes da decisão sobre o orçamento e, assim como as notificações exibidas no sistema, não está representado no diagrama, que se concentra no fluxo de contratação.
+
+## Uso no documento da AV2
+
+Sugestão de legenda: **Figura X: Diagrama de atividades do processo de contratação de serviço do Workinhoo.** Fonte: elaborado pelos autores (2026).
+
+O texto das seções "Objetivo" e "Descrição do processo" pode ser reaproveitado no documento. Os nomes das raias (Contratador e Prestador) são os mesmos usados nos casos de uso e no documento de requisitos.
 
 ## Como editar e exportar
 
 1. Abra o arquivo `.drawio` em [app.diagrams.net](https://app.diagrams.net) (Arquivo > Abrir de > Dispositivo) ou pela extensão Draw.io Integration do VS Code.
 2. Faça as alterações mantendo a notação descrita acima.
-3. Exporte em Arquivo > Exportar como > PNG (zoom de 200% e fundo branco) e em Arquivo > Exportar como > SVG, substituindo os arquivos da pasta `docs/diagramas/atividade` com os mesmos nomes.
+3. Exporte em Arquivo > Exportar como > PNG (zoom de 200% e fundo branco) e em Arquivo > Exportar como > SVG, substituindo os arquivos desta pasta com os mesmos nomes.
 4. Faça o commit no padrão do Guia de Commits, por exemplo `docs: atualiza diagrama de atividade`, citando a issue no corpo da mensagem.
 
 ## Referências
@@ -74,3 +82,5 @@ FOWLER, Martin. **UML essencial**: um breve guia para a linguagem-padrão de mod
 GUEDES, Gilleanes T. A. **UML 2**: uma abordagem prática. 3. ed. São Paulo: Novatec, 2018.
 
 WORKINHOO. **Escopo do projeto**. GitHub, 2026. Disponível em: https://github.com/quokequack/Workinhoo/wiki/Escopo-do-projeto.
+
+A fonte desta página está em [docs/diagramas/atividade](https://github.com/quokequack/Workinhoo/tree/main/docs/diagramas/atividade) e no [site oficial](https://isaquebraga.github.io/docs-workinhoo/docs/diagramas/atividade).
