@@ -1,12 +1,12 @@
 # Detalhamento dos Casos de Uso
 
-Documentação elaborada na AV2 da disciplina Análise e Projeto de Sistemas de Informação (APSI), referente à [issue #77](https://github.com/quokequack/Workinhoo/issues/77) e ao [Pull Request #81](https://github.com/quokequack/Workinhoo/pull/81).
+Documentação elaborada no contexto da AV2 da disciplina de Análise e Projeto de Sistemas de Informação (APSI), referente à [issue #77](https://github.com/quokequack/Workinhoo/issues/77).
 
 ## Objetivo
 
-Especificar o comportamento esperado do sistema durante o processo de orçamento de serviços, desde a solicitação feita pelo Contratador até o aceite ou a recusa do orçamento respondido pelo Prestador. Cada caso de uso apresenta sumário, atores, fluxo principal, fluxos alternativos, fluxos de exceção, pré-condições, pós-condições e regras de negócio, seguindo o modelo apresentado na disciplina.
+Detalhar os casos de uso relacionados ao processo de orçamento de serviços do Workinhoo, descrevendo os atores, fluxos principais, fluxos alternativos, fluxos de exceção, pré-condições, pós-condições e regras de negócio.
 
-## Casos de uso detalhados
+## Casos de uso documentados
 
 | Identificador | Caso de uso | Ator primário |
 | --- | --- | --- |
@@ -15,18 +15,30 @@ Especificar o comportamento esperado do sistema durante o processo de orçamento
 | UC27 | [Aceitar orçamento](#uc27-aceitar-orçamento) | Contratador |
 | UC29 | [Recusar orçamento](#uc29-recusar-orçamento) | Contratador |
 
-A UC28 (Enviar orçamento ao WhatsApp) é um caso de uso do Sistema, incluído pela UC27, e não foi detalhada nesta entrega. As regras de negócio citadas (RN05, RN06 e RN12 a RN17) e as restrições de escopo (RP06 e RP08) estão definidas no [Documento de requisitos](https://github.com/quokequack/Workinhoo/wiki/Documento-de-requisitos).
+A UC28 (Enviar orçamento ao WhatsApp) é um caso de uso do Sistema, incluído pela UC27, e não foi detalhada nesta entrega.
+
+As regras de negócio citadas nos casos de uso (RN05, RN06, RN12 a RN17, RN19 e RN21) e as restrições de escopo (RP06 e RP08) estão definidas no [documento de requisitos](https://github.com/quokequack/Workinhoo/wiki/Documento-de-requisitos).
 
 ## Realização dos casos de uso
 
-Cada caso de uso principal foi realizado nos diagramas UML da especificação, reunidos na página [Diagramas UML](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML):
+Cada caso de uso principal foi realizado nos diagramas UML da especificação:
 
-| Caso de uso | Classes participantes (VCP) | Sequência | Comunicação |
+| Caso de uso | VCP | Sequência | Comunicação |
 | --- | --- | --- | --- |
-| UC25 | [VCP](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc25-solicitar-orçamento) | [Sequência](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc25-solicitar-orçamento) | [Comunicação](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc25-solicitar-orçamento) |
-| UC26 | [VCP](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc26-responder-orçamento) | [Sequência](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc26-responder-orçamento) | [Comunicação](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc26-responder-orçamento) |
-| UC27 | [VCP](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc27-aceitar-orçamento) | [Sequência](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc27-aceitar-orçamento) | [Comunicação](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc27-aceitar-orçamento) |
-| UC29 | [VCP](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc29-recusar-orçamento) | [Sequência](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc29-recusar-orçamento) | [Comunicação](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc29-recusar-orçamento) |
+| UC25 | [VCP da UC25](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc25-solicitar-orçamento) | [Sequência da UC25](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc25-solicitar-orçamento) | [Comunicação da UC25](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc25-solicitar-orçamento) |
+| UC26 | [VCP da UC26](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc26-responder-orçamento) | [Sequência da UC26](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc26-responder-orçamento) | [Comunicação da UC26](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc26-responder-orçamento) |
+| UC27 | [VCP da UC27](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc27-aceitar-orçamento) | [Sequência da UC27](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc27-aceitar-orçamento) | [Comunicação da UC27](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc27-aceitar-orçamento) |
+| UC29 | [VCP da UC29](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc29-recusar-orçamento) | [Sequência da UC29](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc29-recusar-orçamento) | [Comunicação da UC29](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc29-recusar-orçamento) |
+
+## Escopo
+
+Os casos de uso selecionados contemplam o processo de orçamento, desde a solicitação realizada pelo Contratador até o aceite ou a recusa da resposta fornecida pelo Prestador.
+
+Os quatro casos de uso estão implementados na API e no front-end. A descrição foi conferida com o código em 16/12/2026. O Contratador também pode cancelar uma solicitação ainda sem decisão (RF33), o que encerra o processo antes do aceite ou da recusa.
+
+## Observação
+
+As regras de negócio dos casos de uso foram compatibilizadas com o documento de requisitos (issue #76).
 
 ---
 
@@ -45,11 +57,11 @@ O Contratador utiliza o sistema para solicitar um orçamento a um Prestador de s
 
 1. O Contratador seleciona um Prestador e solicita um orçamento.
 2. O sistema solicita os dados do serviço desejado.
-3. O Contratador informa o serviço, o local, a descrição e o horário desejado.
+3. O Contratador informa o serviço, o local, a descrição e as faixas de horário desejadas e, se quiser, anexa até quatro fotos.
 4. O Contratador confirma o envio da solicitação.
 5. O sistema valida os dados informados.
 6. O sistema registra a solicitação de orçamento.
-7. O sistema notifica o Prestador por e-mail.
+7. O sistema notifica o Prestador por e-mail e na central de notificações.
 8. O sistema informa ao Contratador que a solicitação foi enviada, e o caso de uso termina.
 
 ### Fluxos Alternativos
@@ -68,6 +80,12 @@ a) No passo 5, caso os dados informados sejam inválidos ou incompletos, ou a es
 
 b) O caso de uso retorna ao passo 3.
 
+**Prestador indisponível**
+
+a) No passo 5, caso o Prestador tenha excluído a conta ou seja o próprio Contratador (conforme a RN21), o sistema informa que a solicitação não pode ser enviada.
+
+b) O caso de uso termina sem registrar a solicitação.
+
 ### Pré-condições
 
 - O Contratador está autenticado no sistema.
@@ -75,11 +93,18 @@ b) O caso de uso retorna ao passo 3.
 
 ### Resultado (Pós-condições)
 
-A solicitação de orçamento é registrada e permanece aguardando a resposta do Prestador.
+A solicitação de orçamento é registrada com o status "aguardando resposta" e permanece aguardando a resposta do Prestador.
 
 ### Regras de Negócio
 
 - RN12: A solicitação de orçamento fica vinculada ao contratador que a fez, ao prestador escolhido e a uma especialidade que esse prestador oferece.
+- RN21: O prestador não pode solicitar orçamento a si mesmo.
+
+### Diagramas relacionados
+
+- [VCP da UC25](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc25-solicitar-orçamento)
+- [Diagrama de sequência da UC25](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc25-solicitar-orçamento)
+- [Diagrama de comunicação da UC25](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc25-solicitar-orçamento)
 
 ---
 
@@ -96,7 +121,7 @@ O Prestador utiliza o sistema para responder a uma solicitação de orçamento r
 
 ### Fluxo Principal
 
-1. O Prestador acessa as solicitações de orçamento recebidas.
+1. O Prestador acessa as solicitações de orçamento recebidas, na tela inicial ou na lista de solicitações.
 2. O sistema apresenta as solicitações.
 3. O Prestador seleciona uma solicitação.
 4. O sistema apresenta os dados da solicitação selecionada.
@@ -104,7 +129,7 @@ O Prestador utiliza o sistema para responder a uma solicitação de orçamento r
 6. O Prestador confirma o envio da resposta.
 7. O sistema valida os dados informados (conforme a RN05 e a RN13).
 8. O sistema registra a resposta do orçamento.
-9. O sistema notifica o Contratador por e-mail.
+9. O sistema notifica o Contratador por e-mail e na central de notificações.
 10. O sistema informa ao Prestador que a resposta foi enviada, e o caso de uso termina.
 
 ### Fluxos Alternativos
@@ -129,6 +154,12 @@ a) No passo 7, caso o valor não seja informado ou não seja maior que zero (con
 
 b) O caso de uso retorna ao passo 5.
 
+**Solicitação indisponível**
+
+a) No passo 7, caso o Contratador tenha cancelado a solicitação ou ela já tenha uma decisão registrada, o sistema informa ao Prestador que a solicitação não pode mais ser alterada.
+
+b) O caso de uso termina sem registrar a resposta.
+
 ### Pré-condições
 
 - O Prestador está autenticado no sistema.
@@ -143,6 +174,12 @@ A resposta do orçamento é registrada e permanece aguardando a decisão do Cont
 - RN05: O valor de um orçamento é maior que zero.
 - As observações do Prestador são opcionais.
 - RN13: Só o prestador destinatário da solicitação pode respondê-la.
+
+### Diagramas relacionados
+
+- [VCP da UC26](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc26-responder-orçamento)
+- [Diagrama de sequência da UC26](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc26-responder-orçamento)
+- [Diagrama de comunicação da UC26](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc26-responder-orçamento)
 
 ---
 
@@ -165,8 +202,8 @@ O Contratador utiliza o sistema para aceitar um orçamento respondido pelo Prest
 4. O sistema apresenta os dados do orçamento, incluindo o valor e as observações informadas pelo Prestador, quando existentes.
 5. O Contratador aceita o orçamento.
 6. O sistema verifica se o orçamento está apto para aceite (conforme a RN14 e a RN15).
-7. O sistema registra o aceite do orçamento e cria um acordo entre o Contratador e o Prestador (conforme a RN06 e a RN16).
-8. O sistema executa o caso de uso UC28 (Enviar orçamento ao WhatsApp), e o caso de uso termina.
+7. O sistema registra o aceite do orçamento, cria um acordo entre o Contratador e o Prestador (conforme a RN06 e a RN16) e notifica o Prestador.
+8. O sistema libera o contato e executa o caso de uso UC28 (Enviar orçamento ao WhatsApp), conforme a RN19, e o caso de uso termina.
 
 ### Fluxos Alternativos
 
@@ -199,7 +236,14 @@ O orçamento é registrado como aceito, um acordo não finalizado é criado e o 
 - RN14: Só o contratador que fez a solicitação pode aceitar ou recusar o orçamento.
 - RN15: Só um orçamento respondido e ainda sem decisão pode ser aceito ou recusado.
 - RN16: Cada orçamento aceito origina um único acordo, criado como não finalizado.
+- RN19: O contato pelo WhatsApp só é liberado depois que o orçamento é aceito.
 - RP06 e RP08 (restrições de escopo): a negociação final ocorre fora do sistema, pelo WhatsApp, sem intermediação financeira da plataforma.
+
+### Diagramas relacionados
+
+- [VCP da UC27](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc27-aceitar-orçamento)
+- [Diagrama de sequência da UC27](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc27-aceitar-orçamento)
+- [Diagrama de comunicação da UC27](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc27-aceitar-orçamento)
 
 ---
 
@@ -221,7 +265,7 @@ O Contratador utiliza o sistema para recusar um orçamento respondido pelo Prest
 4. O sistema apresenta os dados do orçamento, incluindo o valor e as observações informadas pelo Prestador, quando existentes.
 5. O Contratador recusa o orçamento.
 6. O sistema verifica se o orçamento está apto para recusa (conforme a RN14 e a RN15).
-7. O sistema registra a recusa do orçamento, sem criar um acordo (conforme a RN17).
+7. O sistema registra a recusa do orçamento, sem criar um acordo (conforme a RN17), e notifica o Prestador.
 8. O sistema informa ao Contratador que o orçamento foi recusado, e o caso de uso termina.
 
 ### Fluxos Alternativos
@@ -255,12 +299,22 @@ O orçamento é registrado como recusado, sem a criação de um acordo.
 - RN15: Só um orçamento respondido e ainda sem decisão pode ser aceito ou recusado.
 - RN17: A recusa de um orçamento não gera acordo.
 
+### Diagramas relacionados
+
+- [VCP da UC29](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#vcp-da-uc29-recusar-orçamento)
+- [Diagrama de sequência da UC29](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#sequência-da-uc29-recusar-orçamento)
+- [Diagrama de comunicação da UC29](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML#comunicação-da-uc29-recusar-orçamento)
+
 ---
 
-## Artefatos relacionados
+## Referências
 
+- [Escopo do projeto](https://github.com/quokequack/Workinhoo/wiki/Escopo-do-projeto)
 - [Diagrama de Casos de Uso (Discussion #20)](https://github.com/quokequack/Workinhoo/discussions/20)
 - [User Stories e Jobs to be Done (Discussion #21)](https://github.com/quokequack/Workinhoo/discussions/21)
 - [Diagrama de Atividades](https://github.com/quokequack/Workinhoo/wiki/Diagrama-de-Atividades)
-- [Escopo do projeto](https://github.com/quokequack/Workinhoo/wiki/Escopo-do-projeto)
-- [Casos de uso no repositório](https://github.com/quokequack/Workinhoo/tree/main/docs/casos-de-uso) e no [site oficial](https://isaquebraga.github.io/docs-workinhoo/docs/casos-de-uso)
+- [Diagramas UML da especificação](https://github.com/quokequack/Workinhoo/wiki/Diagramas-UML)
+- [Documento de requisitos](https://github.com/quokequack/Workinhoo/wiki/Documento-de-requisitos)
+- [Issue #77: Detalhamento dos casos de uso](https://github.com/quokequack/Workinhoo/issues/77)
+
+A fonte desta página está em [docs/casos-de-uso](https://github.com/quokequack/Workinhoo/tree/main/docs/casos-de-uso) e no [site oficial](https://isaquebraga.github.io/docs-workinhoo/docs/casos-de-uso).
