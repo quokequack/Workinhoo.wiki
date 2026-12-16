@@ -126,9 +126,9 @@ npm run dev
 
 O front-end fica disponível em `http://localhost:5173`.
 
-> **⚠️ Origens permitidas pela API**
+> **ℹ️ Origens permitidas pela API**
 >
-> A API aceita requisições do navegador apenas das origens listadas em `config/cors.php`, que hoje contém somente o domínio de produção. Para usar o front-end local, acrescente `http://localhost:5173` à lista `allowed_origins` desse arquivo e defina `SANCTUM_STATEFUL_DOMAINS=localhost:5173` no `.env` da API, para que o login por sessão funcione.
+> A API aceita requisições do navegador dos domínios de produção e do endereço definido em `FRONTEND_URL`, que no `.env.example` já é `http://localhost:5173`. O mesmo arquivo traz `SANCTUM_STATEFUL_DOMAINS` com os endereços locais, para que o login por sessão funcione sem ajustes. Se o front-end rodar em outra porta, atualize as duas variáveis.
 
 Com o ambiente pronto, siga para os [primeiros passos](https://isaquebraga.github.io/docs-workinhoo/docs/guia-do-usuario/primeiros-passos) no sistema.
 
